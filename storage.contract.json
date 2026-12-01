@@ -1,0 +1,304 @@
+{
+  "schema_version": 1,
+  "tool": "background-task-core",
+  "artifacts": [
+    {
+      "artifact_id": "infra_declaration",
+      "path_pattern": ".infra.json",
+      "purpose": "Infrastructure declaration of the private companion (layer, kind, visibility).",
+      "schema": ".infra.json schema 1",
+      "producer": "Reviewed operator configuration",
+      "consumer_or_final_deliverable": "Infrastructure inventory and the companion README badges",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep while the companion exists."}
+    },
+    {
+      "artifact_id": "console_categories",
+      "path_pattern": "categories.json",
+      "purpose": "The console's task category map.",
+      "schema": "CONFIG.md: categories",
+      "producer": "Reviewed operator configuration and console category edits",
+      "consumer_or_final_deliverable": "scripts/background_task_core registry and lifecycle",
+      "rebuild_or_restore": "Restore the reviewed private configuration and its version history.",
+      "retention_rule": {"class": "core", "rule": "Keep the active map; retire only after its replacement is verified."}
+    },
+    {
+      "artifact_id": "task_overrides",
+      "path_pattern": "automation/tasks.local.json",
+      "purpose": "This machine's choices for the tasks declared in automation/tasks.json.",
+      "schema": "docs/skill-tasks.md: companion override",
+      "producer": "Reviewed operator configuration",
+      "consumer_or_final_deliverable": "install-skill",
+      "rebuild_or_restore": "Restore the reviewed private configuration and its version history.",
+      "retention_rule": {"class": "core", "rule": "Keep while the declared tasks exist."}
+    },
+    {
+      "artifact_id": "delete_followup_hook",
+      "path_pattern": "tools/delete_followup/**",
+      "purpose": "Private follow-up hook a console task delete runs after the Scheduler step, with its config and notes.",
+      "schema": "tools/delete_followup/README.md in the companion",
+      "producer": "Reviewed operator code",
+      "consumer_or_final_deliverable": "Console task delete (docs/task-control.md)",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep while the console delete action calls it."}
+    },
+    {
+      "artifact_id": "launcher_bindings",
+      "path_pattern": "data/machines/*/launcher-binding.json",
+      "purpose": "Each machine's installed launcher binding: runtime roots and BACKGROUND_TASK_CORE_* environment.",
+      "schema": "launcher-binding.json.example",
+      "producer": "windows/background-task-core-binding.ps1 and reviewed operator configuration",
+      "consumer_or_final_deliverable": "Every Windows entrypoint, selected by CLAUDE_MACHINE_ID",
+      "rebuild_or_restore": "Restore from version history, then check with python -m background_task_core runtime-status.",
+      "retention_rule": {"class": "core", "rule": "Keep one binding per active machine."}
+    },
+    {
+      "artifact_id": "declarations_bootstrap",
+      "path_pattern": "data/declarations-*/bootstrap/**",
+      "purpose": "Task declarations, generated launchers and projections used by the registration authority.",
+      "schema": "docs/task-registration.md",
+      "producer": "Registration authority (scripts/background_task_core registry and lifecycle)",
+      "consumer_or_final_deliverable": "Registration authority, health monitor and XML export",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep the active declaration set."}
+    },
+    {
+      "artifact_id": "declarations_source_closure",
+      "path_pattern": "data/declarations-*/source-closure/**",
+      "purpose": "Source closure recorded for the active declaration set.",
+      "schema": "docs/task-registration.md",
+      "producer": "Registration authority",
+      "consumer_or_final_deliverable": "Registration authority",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep with its declaration set."}
+    },
+    {
+      "artifact_id": "declarations_observations",
+      "path_pattern": "data/declarations-*/observations/[!s]*.json",
+      "purpose": "Observation bindings, catalog request, memory scope review and accepted findings.",
+      "schema": "docs/periodic-observations.md",
+      "producer": "Registration authority and reviewed operator configuration",
+      "consumer_or_final_deliverable": "TaskHealthMonitor and the console components",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep with its declaration set."}
+    },
+    {
+      "artifact_id": "declarations_sync_findings",
+      "path_pattern": "data/declarations-*/observations/sync-*.json",
+      "purpose": "Accepted findings of the sync observations.",
+      "schema": "docs/periodic-observations.md",
+      "producer": "Reviewed operator configuration",
+      "consumer_or_final_deliverable": "TaskHealthMonitor",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep with its declaration set."}
+    },
+    {
+      "artifact_id": "declarations_observation_evidence",
+      "path_pattern": "data/declarations-*/observations/evidence/**",
+      "purpose": "Evidence the observation bindings reference.",
+      "schema": "docs/periodic-observations.md",
+      "producer": "Registration authority",
+      "consumer_or_final_deliverable": "TaskHealthMonitor",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep while a binding references it."}
+    },
+    {
+      "artifact_id": "status_snapshot",
+      "path_pattern": "data/declarations-*/observations/status-snapshot.json",
+      "persistence": "transient",
+      "transient_reason": "Component snapshot TaskHealthMonitor rewrites on every pass.",
+      "purpose": "Latest component status snapshot.",
+      "schema": "docs/health-contract.md",
+      "producer": "TaskHealthMonitor",
+      "consumer_or_final_deliverable": "Console status page",
+      "rebuild_or_restore": "Rebuilt by the next monitor pass.",
+      "retention_rule": {"class": "rebuildable", "rule": "Overwritten each pass."}
+    },
+    {
+      "artifact_id": "observation_locks",
+      "path_pattern": "data/declarations-*/observations/.observation-locks/*",
+      "persistence": "transient",
+      "transient_reason": "Lock files of the observation runtime.",
+      "purpose": "Observation run locks.",
+      "schema": "docs/periodic-observations.md",
+      "producer": "Observation runtime",
+      "consumer_or_final_deliverable": "Observation runtime",
+      "rebuild_or_restore": "Not restored; recreated on demand.",
+      "retention_rule": {"class": "rebuildable", "rule": "Local process state only."}
+    },
+    {
+      "artifact_id": "registration_pointer",
+      "path_pattern": "data/background-task-core/registration/current.json",
+      "purpose": "Registration pointer.",
+      "schema": "docs/task-registration-runtime.md",
+      "producer": "Registration runtime",
+      "consumer_or_final_deliverable": "Registration runtime",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep the active pointer."}
+    },
+    {
+      "artifact_id": "registration_journals",
+      "path_pattern": "data/background-task-core/registration/journals/*",
+      "purpose": "Registration journals; their before/after images are references into the local vault.",
+      "schema": "docs/task-registration-runtime.md",
+      "producer": "Registration runtime",
+      "consumer_or_final_deliverable": "Registration runtime recovery",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep; artifact cleanup never touches them."}
+    },
+    {
+      "artifact_id": "registration_receipts",
+      "path_pattern": "data/background-task-core/registration/receipts/*",
+      "purpose": "Registration receipts.",
+      "schema": "docs/task-registration-runtime.md",
+      "producer": "Registration runtime",
+      "consumer_or_final_deliverable": "Registration runtime and console history",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep; artifact cleanup never touches them."}
+    },
+    {
+      "artifact_id": "registration_locks",
+      "path_pattern": "data/background-task-core/registration/locks/**",
+      "persistence": "transient",
+      "transient_reason": "Lock files of the registration runtime.",
+      "purpose": "Registration locks.",
+      "schema": "docs/task-registration-runtime.md",
+      "producer": "Registration runtime",
+      "consumer_or_final_deliverable": "Registration runtime",
+      "rebuild_or_restore": "Not restored; recreated on demand.",
+      "retention_rule": {"class": "rebuildable", "rule": "Local process state only."}
+    },
+    {
+      "artifact_id": "registration_stages",
+      "path_pattern": "data/background-task-core/registration/stages/**",
+      "persistence": "transient",
+      "transient_reason": "Staging files of the registration runtime.",
+      "purpose": "Registration stages.",
+      "schema": "docs/task-registration-runtime.md",
+      "producer": "Registration runtime",
+      "consumer_or_final_deliverable": "Registration runtime",
+      "rebuild_or_restore": "Not restored; recreated on demand.",
+      "retention_rule": {"class": "rebuildable", "rule": "Local process state only."}
+    },
+    {
+      "artifact_id": "console_process_log",
+      "path_pattern": "data/background-task-core/registration/background-task-core.log*",
+      "persistence": "transient",
+      "transient_reason": "Output of the running console process, reopened at each start.",
+      "purpose": "Console process stdout and stderr log.",
+      "schema": "Plain text",
+      "producer": "windows/background-task-core.ps1",
+      "consumer_or_final_deliverable": "Operators diagnosing a failed start",
+      "rebuild_or_restore": "Not restored.",
+      "retention_rule": {"class": "rebuildable", "rule": "Local process state only."}
+    },
+    {
+      "artifact_id": "vault",
+      "path_pattern": "data/background-task-core/vault/*",
+      "persistence": "transient",
+      "transient_reason": "DPAPI ciphertext bound to this Windows user and machine; no clone can read it.",
+      "purpose": "Protected before/after images the registration journals reference.",
+      "schema": "docs/task-registration-runtime.md",
+      "producer": "Registration runtime",
+      "consumer_or_final_deliverable": "Registration runtime recovery",
+      "rebuild_or_restore": "Not restorable on another machine; a journal whose vault object is missing fails closed.",
+      "retention_rule": {"class": "core", "rule": "Never deleted by cleanup."}
+    },
+    {
+      "artifact_id": "run_events",
+      "path_pattern": "data/background-task-core/run-events/*.jsonl",
+      "purpose": "Normalized run-event history, one append-only file per month.",
+      "schema": "background-task-core/run-events-2030-01.jsonl.example",
+      "producer": "python -m background_task_core ingest",
+      "consumer_or_final_deliverable": "Ingest watermark and long-term run history",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep every month; append only."}
+    },
+    {
+      "artifact_id": "console_state_notes",
+      "path_pattern": "data/background-task-core/README.md",
+      "purpose": "Notes on the console state files in that directory.",
+      "schema": "Markdown",
+      "producer": "Reviewed operator documentation",
+      "consumer_or_final_deliverable": "Operators",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep while the directory exists."}
+    },
+    {
+      "artifact_id": "console_database",
+      "path_pattern": "data/background-task-core/console.sqlite3*",
+      "persistence": "transient",
+      "transient_reason": "Read model rebuilt by ingest --backfill; the monthly run-events files are its versioned history.",
+      "purpose": "Console read model: run events, health observations, settings history and ingest attempts.",
+      "schema": "scripts/background_task_core runs and server",
+      "producer": "python -m background_task_core ingest",
+      "consumer_or_final_deliverable": "Console",
+      "rebuild_or_restore": "python -m background_task_core ingest --backfill",
+      "retention_rule": {"class": "rebuildable", "rule": "Local state; rebuild when lost."}
+    },
+    {
+      "artifact_id": "ingest_stamp",
+      "path_pattern": "data/background-task-core/runlog-ingest-ok.txt",
+      "persistence": "transient",
+      "transient_reason": "Stamp rewritten by every successful full ingest.",
+      "purpose": "Time of the last successful full ingest.",
+      "schema": "docs/health-contract.md",
+      "producer": "python -m background_task_core ingest",
+      "consumer_or_final_deliverable": "TaskHealthMonitor",
+      "rebuild_or_restore": "Rewritten by the next ingest.",
+      "retention_rule": {"class": "rebuildable", "rule": "Overwritten each ingest."}
+    },
+    {
+      "artifact_id": "task_exports",
+      "path_pattern": "data/task-exports/*.xml",
+      "purpose": "Export-ScheduledTask reference copy of every task in the authority's projection.",
+      "schema": "Windows Task Scheduler XML",
+      "producer": "windows/export-task-xml.ps1 (BackgroundTaskCoreXmlExport task)",
+      "consumer_or_final_deliverable": "Reference only; tasks are recreated by install-skill",
+      "rebuild_or_restore": "Rewritten daily by the export task.",
+      "retention_rule": {"class": "rebuildable", "rule": "Keep the current export of each projected task."}
+    },
+    {
+      "artifact_id": "deleted_tasks",
+      "path_pattern": "data/user-state/deleted-tasks/*",
+      "purpose": "XML and receipts of unmanaged tasks deleted from the console.",
+      "schema": "docs/task-control.md",
+      "producer": "Console task delete",
+      "consumer_or_final_deliverable": "Restore of a deleted task",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep as the restore record of each delete."}
+    },
+    {
+      "artifact_id": "convo_cache",
+      "path_pattern": "data/user-state/convo-cache.json",
+      "persistence": "transient",
+      "transient_reason": "Cache the conversation component rebuilds from its sources.",
+      "purpose": "Conversation component cache.",
+      "schema": "scripts/background_task_core server",
+      "producer": "Console conversation component",
+      "consumer_or_final_deliverable": "Console conversation component",
+      "rebuild_or_restore": "Rebuilt on demand.",
+      "retention_rule": {"class": "rebuildable", "rule": "Local cache only."}
+    },
+    {
+      "artifact_id": "console_icon",
+      "path_pattern": "data/assets/icon.ico",
+      "purpose": "Console shortcut icon.",
+      "schema": "ICO image",
+      "producer": "Reviewed operator asset",
+      "consumer_or_final_deliverable": "windows/install-background-task-core-shortcut.ps1",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep while the shortcut uses it."}
+    },
+    {
+      "artifact_id": "recovery_backups",
+      "path_pattern": "data/recovery/**",
+      "purpose": "Backups taken before a repair.",
+      "schema": "docs/recovery-backups.md",
+      "producer": "Reviewed repair procedures",
+      "consumer_or_final_deliverable": "Manual recovery",
+      "rebuild_or_restore": "Restore from the companion's version history.",
+      "retention_rule": {"class": "core", "rule": "Keep until the recorded recovery obligation is closed."}
+    }
+  ]
+}

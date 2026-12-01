@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use background-task-core, please cite it as below."
+title: background-task-core
+type: software
+authors:
+  - alias: DaizeDong
+license: MIT
+repository-code: "https://github.com/DaizeDong/background-task-core"
+url: "https://github.com/DaizeDong/background-task-core"
+references:
+  - type: software
+    title: skill-smith
+    authors:
+      - alias: DaizeDong
+    version: "0.2.0"
+    license: MIT
+    repository-code: "https://github.com/DaizeDong/skill-smith"
+    url: "https://github.com/DaizeDong/skill-smith"

@@ -13,6 +13,7 @@ Windows Task Scheduler supplies triggers; background-task-core keeps the task de
 [![Platform](https://img.shields.io/badge/Platform-Windows-green?style=flat)](scripts/background_task_core/server.py)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20CN-blue?style=flat)](#languages)
 [![Roadmap](https://img.shields.io/badge/Roadmap-v0.1.0-purple?style=flat)](ROADMAP.md)
+[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
 
 [English](README.md) | [中文版](README_CN.md)
 
@@ -115,6 +116,10 @@ The database and the run-event export live in a private companion resolved by `f
 ## Limitations
 
 The console reports only the Windows machine it runs on and sends no alerts. Run history comes from a circular event log; events that rotate out before ingestion are lost. The monthly export omits raw return codes, task settings history and ingest attempts, so it is not a complete database restore.
+
+## Acknowledgements and Citation
+
+Built with [skill-smith](https://github.com/DaizeDong/skill-smith) v0.2.0. The scaffold and conformance checks come from skill-smith (MIT); background-task-core keeps its own [LICENSE](LICENSE). To cite background-task-core, use [CITATION.cff](CITATION.cff) ("Cite this repository" on GitHub).
 
 ## Languages
 

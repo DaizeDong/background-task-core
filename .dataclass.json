@@ -19,7 +19,8 @@
     "launcher-binding.json",
     "machines/",
     "declarations-*/",
-    "user-state/"
+    "user-state/",
+    "tools/delete_followup/"
   ],
   "data_sealed": [
     ".sie/"

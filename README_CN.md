@@ -13,6 +13,7 @@ Windows 计划任务负责触发；background-task-core 保管任务声明、登
 [![平台](https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Windows-green?style=flat)](scripts/background_task_core/server.py)
 [![语言](https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-EN%20%2F%20CN-blue?style=flat)](#语言)
 [![Roadmap](https://img.shields.io/badge/Roadmap-v0.1.0-purple?style=flat)](ROADMAP.md)
+[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
 
 [English](README.md) | [中文版](README_CN.md)
 
@@ -113,6 +114,10 @@ python -m background_task_core plan --component examples/console/.console.json -
 ## 局限
 
 只报告运行它的这台 Windows 机器，不发告警。运行历史来自循环事件日志，摄入之前滚掉的事件就没了。按月导出不含原始返回码、任务设置历史和摄入记录，不能当完整的数据库恢复。
+
+## 致谢与引用
+
+本仓库用 [skill-smith](https://github.com/DaizeDong/skill-smith) v0.2.0 构建。脚手架和规范检查来自 skill-smith（MIT）；background-task-core 使用自己的 [LICENSE](LICENSE)。引用 background-task-core 请用 [CITATION.cff](CITATION.cff)（GitHub 上的 "Cite this repository"）。
 
 ## 语言
 
