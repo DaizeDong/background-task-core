@@ -1,6 +1,6 @@
 {
   "name": "background-task-core",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Local console and registration authority for Windows scheduled tasks, with the automation-management skill for creating, changing and retiring them.",
   "author": {
     "name": "DaizeDong"

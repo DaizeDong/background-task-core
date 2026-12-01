@@ -4,7 +4,8 @@ title: background-task-core
 type: software
 authors:
   - alias: DaizeDong
-version: "0.1.0"
+version: "1.0.0"
+date-released: "2026-12-01"
 license: MIT
 repository-code: "https://github.com/DaizeDong/background-task-core"
 url: "https://github.com/DaizeDong/background-task-core"
