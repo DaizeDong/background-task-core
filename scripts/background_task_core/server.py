@@ -1,8 +1,8 @@
 
 """The HTTP layer: routing, auth, the host allowlist, and the write endpoints.
 
-Console configuration and component layout: the root `README.md` and `CONFIG.md`.
-Before changing anything here: `docs/changing-this.md`.
+Configuration: `skills/automation-management/reference/configuration.md`.
+Before changing anything here: `skills/automation-management/reference/changing-this.md`.
 
 Three controls make the write endpoints safe to have at all. Each is load-bearing, none is
 decorative, and all three are implemented in this file:

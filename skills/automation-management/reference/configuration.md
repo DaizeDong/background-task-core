@@ -1,14 +1,18 @@
-# Background Task Core configuration
+# Console Configuration and Recovery
 
-Background Task Core is configured only through environment variables. The owner launcher sets them from the private companion's `data/machines/<CLAUDE_MACHINE_ID>/launcher-binding.json` (one per machine, chosen by the `CLAUDE_MACHINE_ID` user environment variable) ([synthetic example](launcher-binding.json.example)): its `runtime` map holds the registration roots and its `environment` map holds the `BACKGROUND_TASK_CORE_*` values. The auxiliary [automation-management skill](skills/automation-management/SKILL.md) describes safe use of the declaration and registration interfaces.
+Load when installing, configuring, switching or backing up the console, or when a view reads NOT CHECKED or UNINITIALISED.
 
-## Storage selection
+## Environment
+
+The console is configured only through environment variables. The owner launcher sets them from the private companion's `data/machines/<CLAUDE_MACHINE_ID>/launcher-binding.json` (one per machine, chosen by the `CLAUDE_MACHINE_ID` user environment variable) ([synthetic example](../../../launcher-binding.json.example)): its `runtime` map holds the registration roots and its `environment` map holds the `BACKGROUND_TASK_CORE_*` values. A new variable the code reads gets a row in the table below, including what happens when it is unset.
+
+### Storage Selection
 
 `BACKGROUND_TASK_CORE_DB` selects the exact database file. It is used as given, except that a path inside this source tree is refused. Without it, the `fleet_guards` companion resolver selects the companion root (first existing of `BACKGROUND_TASK_CORE_DATA_DIR`, `BACKGROUND_TASK_CORE_CONFIG`, the sibling `background-task-core-config`) and the database is `<root>/data/background-task-core/console.sqlite3`. Nothing is copied, initialized or migrated by an override, and resolution makes no Git or network calls.
 
 The ingester appends the normalized run-event export to `run-events/YYYY-MM.jsonl` beside the database, one file per month of the event time. The database itself is local state and is not versioned; the monthly files are.
 
-## Variables
+### Variables
 
 | Variable | Meaning | When unset |
 | --- | --- | --- |
@@ -24,7 +28,7 @@ The ingester appends the normalized run-event export to `run-events/YYYY-MM.json
 | `BACKGROUND_TASK_CORE_REMINDER_CLI`, `BACKGROUND_TASK_CORE_REMINDER_DB` | the reminder owner's `reminder.py` and its existing database | work records report unconnected |
 | `BACKGROUND_TASK_CORE_ACTION_WORKSPACE` | private directory for agent workspaces | automatic todo actions are unavailable |
 | `BACKGROUND_TASK_CORE_AGENT_TASK_ID` | registered `owner/task` id of the agent tick; an accepted agent action asks the Scheduler to run it at once | the agent offer is disabled |
-| `BACKGROUND_TASK_CORE_DELETE_FOLLOWUP` | the private follow-up hook a task delete runs after the Scheduler step ([protocol](docs/task-control.md)) | deletion still happens, the result is `partial` and says what was not cleaned |
+| `BACKGROUND_TASK_CORE_DELETE_FOLLOWUP` | the private follow-up hook a task delete runs after the Scheduler step ([protocol](registration.md)) | deletion still happens, the result is `partial` and says what was not cleaned |
 | `BACKGROUND_TASK_CORE_DELETED_ARCHIVE` | private directory that keeps an unmanaged task's XML and receipt before deletion | deleting an unmanaged task is blocked in its preview |
 | `BACKGROUND_TASK_CORE_DELETE_WITHOUT_AUTHORITY` | `1` lets a process without Controller settings delete tasks as unmanaged | such a process refuses every delete |
 | `BACKGROUND_TASK_CORE_READ_ONLY` | `1` disables every write route | guarded writes are available |
@@ -46,12 +50,55 @@ The ingester appends the normalized run-event export to `run-events/YYYY-MM.json
 
 Each optional capability reports its own unavailable state. Category writes refuse a path inside this source tree.
 
-## Initialize and switch
+### Initialize and Switch
 
 Create or clone the private companion and install `fleet-guards>=0.2.1` (`pip install -e "$(git config --get fleet.guards)"`). Switch by pointing the launcher at the other companion's binding. Run `python -m background_task_core runtime-status` with the four runtime arguments to check the authority, and `python -m background_task_core ingest` to create or update the database.
 
-## Recovery
+### Recovery
 
 The registration journals, receipts and pointer under the companion's `data/background-task-core/registration/` are versioned there. The `vault/` objects they reference are DPAPI ciphertext bound to the Windows user and machine, so the companion keeps them as local, unversioned state together with `registration/locks/`, `registration/stages/`, `runlog-ingest-ok.txt` and the refreshed status snapshot; a journal whose vault object is missing cannot recover. `python -m background_task_core ingest --backfill` rebuilds only the retained health log and current event-log window, not the full database history.
 
-Use `python -m background_task_core backup database` for a complete compressed SQLite snapshot and `python -m background_task_core backup registration` for current registration recovery evidence. Both default to the private companion's versioned `data/recovery/`, with no additional scheduler. See [recovery backups](docs/recovery-backups.md) for output options and machine-bound recovery limits. Monthly exports remain normalized event history; preserve the live database, vault and pending journals.
+Use `python -m background_task_core backup database` for a complete compressed SQLite snapshot and `python -m background_task_core backup registration` for current registration recovery evidence. Both default to the private companion's versioned `data/recovery/`, with no additional scheduler. See [recovery backups](#recovery-backups) for output options and machine-bound recovery limits. Monthly exports remain normalized event history; preserve the live database, vault and pending journals.
+
+## Recovery Backups
+
+`python -m background_task_core backup database` writes a complete SQLite backup, including
+raw return codes, configuration history and ingestion attempts. It uses SQLite's
+backup API against the current database opened read-only; it does not ingest events.
+The resulting standalone database includes committed WAL data. Monthly event exports
+remain useful history but cannot replace this backup.
+The default ZIP contains `console.sqlite3`, keeping versioned snapshots compact.
+An explicit output ending in `.sqlite3` writes the standalone database directly.
+
+`python -m background_task_core backup registration` captures the current registration
+pointer and receipt, declaration/runtime configuration, configured projection and
+launcher files, pending journals, retained stages and detached files, and referenced
+vault objects. It holds the existing authority lock and checks that captured source
+snapshots did not change before publishing. It does not register or run tasks.
+An optional `--launcher-binding` includes the launcher's binding file. No scheduled task
+runs either command.
+
+Both commands default to timestamped files in the resolved private companion's
+`data/recovery` directory. That directory must be included in the companion's normal
+versioned backup policy. `--output` selects an explicit external private file whose
+parent already exists. Neither command writes DATA into the public source tree or
+falls back there. The database command accepts `--source`; otherwise it uses
+`BACKGROUND_TASK_CORE_DB` or the companion database. Registration uses the existing
+four `BACKGROUND_TASK_CORE` runtime environment settings, or all four explicit
+`--runtime-config`, `--private-root`, `--state-root`, and `--vault-root` arguments.
+
+The registration ZIP contains private configuration in addition to ciphertext; keep
+the whole archive private. Protected ciphertext requires the original Windows account
+and machine. Copying files does not preserve the identities used by pending journal
+recovery. This is evidence for reviewed recovery, not an automatic restore package,
+not a full terminal authority history export, and not a cross-machine decrypt promise.
+The existing task XML export/restore remains a separate capability. Database and
+registration captures are separate snapshots, not one atomic system snapshot.
+
+Older interrupted journals without complete `file_before` or `scheduler_before`
+maps can use surviving step before-images, pinned input task bindings and existing
+authority proofs. Unchanged supporting files must match receipt fingerprints and
+unchanged tasks must match receipt identities. Missing input generations, missing
+protected step images, changed resources and ambiguous staging ownership remain
+errors. Recovery never invents an absent resource or marks unsupported evidence as
+successful. Keep the active database, vault and journals until recovery is reviewed.

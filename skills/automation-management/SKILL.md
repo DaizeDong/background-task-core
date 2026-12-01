@@ -24,7 +24,7 @@ State the decision: **reuse**, **extend**, **create**, or **retire a proven dupl
 - Preserve paused/retired state. Reuse does not mean silently enabling a disabled task.
 
 A task that belongs to a skill is declared in that skill's `automation/tasks.json` and installed
-with `python -m background_task_core install-skill --skill-root <skill>` ([contract](../../docs/skill-tasks.md)):
+with `python -m background_task_core install-skill --skill-root <skill>` ([contract](reference/task-creation.md)):
 it runs the creation check, plan and apply for exactly that skill's tasks, keeps their existing IDs,
 and retires a task the manifest drops. Machine choices go in the companion's
 `automation/tasks.local.json`. Run it with `--dry-run` first and read the declarations it prints.
@@ -37,7 +37,7 @@ also review relevant unmanaged jobs before adoption. Follow the local artifact r
 than copying a generation path into a new permanent launcher.
 
 Registration rejects a new identity for an equivalent command, working directory and principal.
-Use the returned existing ID ([creation check](../../docs/task-registration.md#creation-check)). An unknown/unreadable inventory is not an empty inventory. Do not
+Use the returned existing ID ([creation check](reference/registration.md#creation-check)). An unknown/unreadable inventory is not an empty inventory. Do not
 bypass the authority with direct Scheduler commands or by renaming the job.
 
 ## Descriptions and owner decisions
@@ -69,5 +69,18 @@ Apply approved changes through registration, preserve before-images, and read ba
 definition and enabled state. Verify owner results separately from successful registration.
 Report what was reused or changed and its ID; never describe an enqueued job as completed.
 
-Native configuration and storage readiness are documented in [CONFIG.md](../../CONFIG.md).
 A source plan or local configuration check does not prove Scheduler adoption or execution.
+
+## Reference
+
+Load each file only when its condition holds:
+
+- [task-creation.md](reference/task-creation.md): declaring, installing or retiring a task (manifest,
+  companion override, `install-skill`, Task Scheduler settings).
+- [registration.md](reference/registration.md): calling the authority directly or reading a refusal
+  (creation check, plan, apply, control, delete, reconcile, runtime configuration).
+- [health.md](reference/health.md): declaring `checks` or diagnosing a health verdict or observation pass.
+- [configuration.md](reference/configuration.md): installing, configuring, switching or backing up the
+  console, or a view that reads NOT CHECKED or UNINITIALISED.
+- [work-views.md](reference/work-views.md): changing the console's work, todo-action or repair views.
+- [changing-this.md](reference/changing-this.md): before changing any background-task-core code.

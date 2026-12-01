@@ -5,7 +5,7 @@
 **不能破的不变量**,和**这个仓已经踩过的坑**。前者是设计决定,后者是事故记录,
 两样都不会因为有人加了一个面板就过期。
 
-要找清单:环境变量在 `CONFIG.md`,模块分工在 `README.md`,路由在 `server.py` 里按 path 顺序读。
+要找清单:环境变量在同目录 `configuration.md` 的表,模块分工在 `scripts/background_task_core/` 各模块开头的文档字符串,路由在 `server.py` 里按 path 顺序读。
 
 ---
 
@@ -294,7 +294,7 @@ Tabler 的布局类不要用在 `<table>/<tr>/<td>/<th>` 上。
    再在 `workbench.js` 的 `ATTENTION_KINDS` 里给它一行(名字、诊断筛选值、芯片文字),
    否则工作台顶上那条「要处理」不会出现这一类,而且不报错。
    「读取中 / 读取失败 / 没在查」由 `readState()` 一处判定,三处都调它,别在调用方再各判一次。
-6. ★ 新读的环境变量要进 `CONFIG.md` 的表,每一行都必须写明「不设会怎样」。
+6. ★ 新读的环境变量要进同目录 `configuration.md` 的表,每一行都必须写明「不设会怎样」。
 7. ★ 真浏览器跑一遍:量 `scrollHeight`、量关键元素的 `getComputedStyle`、
    窄窗口(约 400px)量有没有横向溢出。
 

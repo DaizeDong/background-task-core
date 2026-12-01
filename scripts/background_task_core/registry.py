@@ -796,7 +796,7 @@ def plan(request: dict) -> dict:
 #
 # runtime.create_runtime supplies the durable adapters and the private declaration
 # bundle; importing this module performs no I/O. The Scheduler and filesystem do not
-# share an atomic commit. See docs/task-registration.md for adapter durability, lock
+# share an atomic commit. See skills/automation-management/reference/registration.md for adapter durability, lock
 # and staging requirements.
 
 

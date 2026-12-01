@@ -1010,7 +1010,7 @@ def backup_main(argv=None):
     else:
         root = companion_root()
         if root is None:
-            raise ValueError('Configure the private companion before creating backups; see CONFIG.md')
+            raise ValueError('Configure the private companion before creating backups; see skills/automation-management/reference/configuration.md')
         directory = check_write_path(root / 'data' / 'recovery')
         directory.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')

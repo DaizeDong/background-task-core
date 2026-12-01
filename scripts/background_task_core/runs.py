@@ -1251,7 +1251,7 @@ def resolve_db(create_parent: bool = False):
             root = companion_root()
             if root is None:
                 return None, DbState("NO_COMPANION",
-                    "尚未配置伴生仓。请按 CONFIG.md 设置私有伴生仓。")
+                    "尚未配置伴生仓。请按 skills/automation-management/reference/configuration.md 设置私有伴生仓。")
             p = root / "data" / "background-task-core" / DB_NAME
         p = outside_source(p)
         if create_parent:

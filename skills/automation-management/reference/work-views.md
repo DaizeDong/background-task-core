@@ -1,4 +1,8 @@
-# Work platform
+# Work Views and Todo Actions
+
+Load before changing the console's work, todo-action or repair views, or their HTTP routes.
+
+## Work Platform
 
 The console answers three questions: what is being worked on, what was delivered,
 and which automations are enabled. Backend names are not navigation categories.
@@ -15,7 +19,7 @@ Primary views:
 - Resources: capabilities/configuration, repositories, and storage.
 - Diagnostics: technical exceptions and source coverage. A failure does not create a human decision.
 
-## Data ownership
+### Data Ownership
 
 `schedule-reminder` owns the read-only `work-feed` contract: items, recent events,
 source roles, persisted execution state and summary. It opens an existing database in
@@ -83,7 +87,7 @@ dispatch-once path is reachable from the page. A submission is reported as accep
 healthy; an agent that finished has produced a proposal, which the chip calls 修复方案已出. Not yet
 read, unreadable, read with no orders, and read with orders are four different displays.
 
-## Frontend composition
+### Frontend Composition
 
 Recorded session links expose an on-demand source excerpt and the original conversation.
 Agent submissions include that bounded excerpt; completion and stop do not read transcripts.
@@ -109,7 +113,24 @@ and explain why mutation controls are unavailable before a click. Busy and inapp
 states are separate. The backend still enforces all existing authority and confirmation
 rules. UI capability hints never grant authority.
 
-## Acceptance
+### Static Assets
+
+`console.html` holds the DOM, token meta bootstrap and local asset links. `app.js`
+loads classic script modules sequentially from its explicit dependency list.
+They retain the existing shared page state and load `events.js` last, preserving
+the order of document listeners. This uses no framework, bundler, evaluation of
+downloaded strings, or duplicated panel implementations. Scripts, styles and
+panels are package data.
+
+The server serves an exact static allowlist with JavaScript/CSS MIME types.
+Host validation precedes all reads; lexical membership precedes filesystem
+resolution, and resolved targets must remain inside `static`. The bootstrap token
+appears only in the HTML response, never in static files or URLs. A missing or
+failed module produces a visible alert and stops loader readiness. Loopback,
+token, action whitelist and two-phase repository publish controls remain in the
+existing server/action paths.
+
+### Invariants
 
 - Failed/blocked/stalled records never populate human decisions automatically.
 - Signal feed volume never inflates the count of active agent work.
@@ -119,7 +140,7 @@ rules. UI capability hints never grant authority.
 - Owner reads cannot create or migrate a database; malformed/older sources fail visibly.
 - Real machine records and browser captures stay outside public repositories.
 
-## Console interfaces
+### Console Interfaces
 
 `integrations.py` registers the console's read adapters: their endpoint, owner,
 purpose, dependencies and existing action entrypoints. `/api/integrations` and
@@ -175,3 +196,65 @@ their prerequisites succeed; preload links and script tags use the same URL.
 A failed script download gets one retry after 150 ms. Syntax and runtime
 errors are not replayed, and repeated download failures keep the same visible
 core or optional-panel failure boundary.
+
+## Todo Actions
+
+The work feed includes recommendations from schedule-reminder. A click submits an existing
+registered task or creates one durable Agent work order. The todo shows the returned progress and
+result summary, with links between the source todo and work record. Actual work and model calls
+remain in the existing owner, Agent runner and llmcall infrastructure.
+
+### Installation Bindings
+
+Install matching console and schedule-reminder revisions together, including fleet-guards and
+llmcall. The owner CLI and scheduled Agent drainer must use the same schema 5 database, private
+data root and run directory. The deployment bindings are `BACKGROUND_TASK_CORE_REMINDER_CLI`,
+`_REMINDER_DB`, `_ACTION_WORKSPACE` and `_AGENT_TASK_ID`, plus the Controller runtime settings for
+linked task offers; their meanings are in [configuration.md](configuration.md#variables).
+
+The child CLI receives the database as `--db` and the workspace as `SCHEDULE_ACTION_WORKSPACE`.
+Its private companion resolver and `AGENT_CENTER_RUNS` must agree with the scheduled drainer's
+environment. Missing execution bindings hide execution offers and state why.
+
+Before upgrading, back up the owner database using SQLite's backup API and verify the backup with
+`PRAGMA integrity_check`. Record the current launcher/task bindings. Upgrade a copy first with the
+candidate owner's `init`; compare item and event counts and exercise read-only work-feed. Keep
+writers and the drainer quiescent during the actual additive upgrade. Switch the owner/drainer and
+console together through the existing installation and task Controller interfaces. Do not replace
+a modified live checkout. Verify the selected executable revisions, database, run/output roots and
+registered drainer target before enabling actions. Restoring the old database is safe only before
+new work has been accepted; otherwise retain the new records and fix forward.
+
+### HTTP Contract
+
+Authenticated same-origin `POST /api/work/action` and `/api/work/stop` accept exactly
+`{item_id, action_id, revision, request_id}`. For stop, `action_id` is the current receipt ID.
+The browser never submits commands, task names or filesystem paths. (The separate task repair
+route takes a task name, re-checks it against the live task list, and then uses this same action;
+see [Work Platform](#work-platform).) GET requests do not enqueue
+work, invoke a model or upgrade a database. `BACKGROUND_TASK_CORE_READ_ONLY=1` disables action submission.
+
+The owner reserves and deduplicates requests transactionally. For a linked task offer the console
+dispatches the owner-selected exact task ID through the existing Controller. For an agent action
+the console only asks the scheduler to run the drainer (`schtasks /run /tn <name part of BACKGROUND_TASK_CORE_AGENT_TASK_ID>`)
+on a background thread after the owner accepts; it does not wait for it, and a failed wake costs
+only latency because the drainer's own trigger picks the queued work up. Uncertain task dispatch stays unconfirmed and is never automatically replayed.
+Agent or task execution leaves the original todo open until its owner records completion. A simulated completion does not prove a real Agent satisfied the todo.
+For active human todos, the owner also offers `complete` (标记完成). This records the user's
+manual completion, sets progress to 100 and ends reminders without creating Agent work or
+starting a scheduled task. Only the owner CLI/database binding is required for this action.
+The owner stores its receipt and state transition in one transaction, preserving dependency
+checks. An active execution disables completion until it ends or is stopped. Signal records
+and terminal todos do not offer completion. Duplicate request IDs return the original receipt;
+stale revisions are rejected. The browser refreshes the work feed after acknowledgement.
+
+Agent work uses the todo's own content plus, when the todo links exactly one recorded session, a
+bounded excerpt of that session (`/api/work/context`). Similar titles never authorize a task
+association.
+
+The page re-reads the work feed by itself only while something is moving: a todo's action is
+preparing, queued or running, or an Agent work item is queued or running. The 30-minute cap counts
+from the last time the page itself saw that item's state or progress change, not from the action
+receipt's timestamp, so long work that keeps progressing keeps being polled and work that has shown
+no change for 30 minutes stops. States that wait for a person (reconcile, task_requested,
+review_unavailable) are never polled; the page re-reads after every action and on refresh.

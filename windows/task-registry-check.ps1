@@ -1,7 +1,7 @@
 ﻿<#
   task-registry-check.ps1 - 计划任务创建规范的执行机制
 
-  规范全文在本仓 docs/task-creation.md。
+  规范全文在本仓 skills/automation-management/reference/task-creation.md。
 
   断言两条:
     A1 三处登记齐全 -- 每个活跃的自装任务同时出现在活体任务表、备份 allow-list(登记权威生成的
