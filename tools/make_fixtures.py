@@ -111,8 +111,8 @@ def generate_storage_schemas(output: Path, *, repo_layout=False) -> None:
         "launcher-binding.json.example": {"schemaVersion": 1, "runtime": {
             "InstalledRoot": "C:/Acme/runtime/installed", "StateRoot": "C:/AcmePrivate/registration"},
             "environment": {"BACKGROUND_TASK_CORE_DB": "C:/AcmePrivate/console.sqlite3"}},
-        "background-task-core/run-events-2030-01.jsonl.example": {"e": 1, "r": 1, "t": "AcmeTask", "i": 100,
-                                                "ts": "2030-01-01 00:00:00", "rc": None},
+        "examples/run-events-2030-01.jsonl.example": {"e": 1, "r": 1, "t": "AcmeTask", "i": 100,
+                                                      "ts": "2030-01-01 00:00:00", "rc": None},
     }
     for name, document in documents.items():
         path = output / (name if repo_layout else Path(name).name)
@@ -139,6 +139,6 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, help="Write all generated fixtures into this directory")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    generate(args.out or root / "examples" / "console",
+    generate(args.out or root / "examples",
              categories_output=None if args.out else root / "scripts" / "background_task_core" / "categories.example.json")
     generate_storage_schemas(args.out or root, repo_layout=not args.out)

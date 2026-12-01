@@ -208,7 +208,7 @@
       "artifact_id": "run_events",
       "path_pattern": "data/background-task-core/run-events/*.jsonl",
       "purpose": "Normalized run-event history, one append-only file per month.",
-      "schema": "background-task-core/run-events-2030-01.jsonl.example",
+      "schema": "examples/run-events-2030-01.jsonl.example",
       "producer": "python -m background_task_core ingest",
       "consumer_or_final_deliverable": "Ingest watermark and long-term run history",
       "rebuild_or_restore": "Restore from the companion's version history.",
