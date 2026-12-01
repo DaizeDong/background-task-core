@@ -57,7 +57,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-. (Join-Path $PSScriptRoot 'lib\task-health-observations.ps1')
+. (Join-Path $PSScriptRoot 'task-health-observations.ps1')
 if (-not $CollectionOnly) {
   . (Join-Path $PSScriptRoot 'background-task-core-binding.ps1')
   $launchInputs = Resolve-TaskHealthLaunchInputs -ObservationBinding $ObservationBinding `
