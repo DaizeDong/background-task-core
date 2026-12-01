@@ -4,6 +4,7 @@ title: background-task-core
 type: software
 authors:
   - alias: DaizeDong
+version: "0.1.0"
 license: MIT
 repository-code: "https://github.com/DaizeDong/background-task-core"
 url: "https://github.com/DaizeDong/background-task-core"
@@ -12,7 +13,6 @@ references:
     title: skill-smith
     authors:
       - alias: DaizeDong
-    version: "0.2.0"
     license: MIT
     repository-code: "https://github.com/DaizeDong/skill-smith"
     url: "https://github.com/DaizeDong/skill-smith"
