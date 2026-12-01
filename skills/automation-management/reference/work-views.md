@@ -197,7 +197,7 @@ A failed script download gets one retry after 150 ms. Syntax and runtime
 errors are not replayed, and repeated download failures keep the same visible
 core or optional-panel failure boundary.
 
-## Todo Actions
+## Actions on Reminder Items
 
 The work feed includes recommendations from schedule-reminder. A click submits an existing
 registered task or creates one durable Agent work order. The todo shows the returned progress and
