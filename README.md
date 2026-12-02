@@ -45,14 +45,35 @@ companion; see [configuration.md](skills/automation-management/reference/configu
 repository's own tasks are declared in [automation/tasks.json](automation/tasks.json) and installed
 with `python -m background_task_core install-skill`, like any skill's tasks.
 
+## Read-Only Plan
+
+`python -m background_task_core plan` compiles a component declaration (the authority's desired-file
+shape), private bindings, a machine override and the previous snapshot into field changes and
+generated content. It writes nothing and does not touch the Scheduler. Run from `scripts/`, the
+synthetic inputs in [examples/](examples/) show the shapes:
+
+```bash
+python -m background_task_core plan --component ../examples/.console.json --bindings ../examples/bindings.example.json --machine ../examples/machine.console.example.json --baseline ../examples/baseline.example.json
+```
+
+Real requests and the plans they return hold machine data and stay in private storage. The examples
+are regenerated with `python tools/make_fixtures.py`.
+
 ## Limits
 
 - It reports only the Windows machine it runs on and sends no alerts.
-- Run history comes from a circular event log; runs that rotate out before ingestion are lost.
+- Run history comes from a circular event log; runs that rotate out before ingestion are lost
+  ([ROADMAP R1](ROADMAP.md)).
 - The monthly run-event export omits raw return codes, settings history and ingest attempts, so it
   is not a complete database restore.
 - Real data lives only in a PRIVATE companion laid out by [storage.contract.json](storage.contract.json);
   without one the console reports UNINITIALISED and writes nothing to this repository.
+
+## Documentation
+
+- [PHILOSOPHY.md](PHILOSOPHY.md)
+- [ROADMAP.md](ROADMAP.md)
+- [README_CN.md](README_CN.md)
 
 ## Acknowledgements and Citation
 

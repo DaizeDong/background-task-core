@@ -7,6 +7,7 @@ description: Use when creating, changing, consolidating or retiring recurring ba
 
 Use the existing registration authority and the producing skill. A console row is a view of
 the job, not its owner. Todos and appointment reminders use `schedule-reminder` instead.
+Reasons and rejected alternatives: [PHILOSOPHY.md](../../PHILOSOPHY.md).
 
 ## Before creating
 
