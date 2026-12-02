@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.0.1] - 2026-12-02
+
+### Added
+
+- PHILOSOPHY.md states what the console optimizes for, what it will not trade away and each principle with the alternative it rejects; the automation-management skill links it.
+- ROADMAP.md with the open run-history retention item, and README_CN.md, a short Chinese card.
+- The README shows the read-only `plan` command on the synthetic inputs in `examples/` and links the selected documents.
+
 ## [1.0.0] - 2026-12-01
 
 Changes since `b5251b4`; earlier history is in git.
