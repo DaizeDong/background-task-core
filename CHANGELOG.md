@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.1.0] - 2026-12-02
+
+- Configuration is defined in `config.schema.json` (schema 1): one machine document per machine, `config/machines/<CLAUDE_MACHINE_ID>.json`, with named groups (runtime, console, health, deletion, work, maintenance, llm) instead of raw variable names. CONFIG.md is generated from it.
+- The launcher helper reads field names and launcher variables from the schema, checks the companion stamp and rejects unknown groups and fields; the variables it exports are unchanged.
+- `skills/automation-management/scripts/config_cli.py` (`where`, `doctor`, `set`, `show`, `migrate`) manages the companion. Migration 0001 turns `data/machines/<id>/launcher-binding.json` into the machine document and moves `categories.json` to `config/categories.json`; run `migrate`, then `migrate --apply --previous-release v1.0.1` and commit in the companion.
+- The selection record is now `.skill-profile.json`, and the README carries the generated badge row.
+
 ## [1.0.1] - 2026-12-02
 
 ### Added
