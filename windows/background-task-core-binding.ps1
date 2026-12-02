@@ -47,15 +47,19 @@ function Get-BackgroundTaskCoreConfigSchema {
 # [ordered] group -> field -> @{Env=@(names); Required=$bool}, plus the group's own requiredness and optionality.
 function Get-BackgroundTaskCoreMachineFields {
     param($Schema = (Get-BackgroundTaskCoreConfigSchema))
+    # Callers may run under Set-StrictMode, so absent schema keys are read through PSObject.Properties.
+    $member = { param($Object, [string]$Name) $p = $Object.PSObject.Properties[$Name]; if ($p) { $p.Value } else { $null } }
     $machine = $Schema.'$defs'.machine
     $groups = [ordered]@{}
     foreach ($group in $machine.properties.PSObject.Properties) {
         $node = $group.Value
         $fields = [ordered]@{}
         foreach ($field in $node.properties.PSObject.Properties) {
-            $fields[$field.Name] = @{Env=@($field.Value.'x-launcher-env'); Required=(@($node.required) -contains $field.Name)}
+            $fields[$field.Name] = @{Env=@(& $member $field.Value 'x-launcher-env' | Where-Object { $_ });
+                                     Required=(@(& $member $node 'required') -contains $field.Name)}
         }
-        $groups[$group.Name] = @{Fields=$fields; Required=(@($machine.required) -contains $group.Name); Optional=[bool]$node.'x-optional'}
+        $groups[$group.Name] = @{Fields=$fields; Required=(@(& $member $machine 'required') -contains $group.Name);
+                                 Optional=[bool](& $member $node 'x-optional')}
     }
     return $groups
 }
@@ -80,7 +84,9 @@ function Get-BackgroundTaskCoreDefaultBindingFile {
     if (Test-Path -LiteralPath $stampFile -PathType Leaf) {
         try { $stamp = Get-Content -LiteralPath $stampFile -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $stamp = $null }
     }
-    if (-not $stamp -or $stamp.skill -cne 'background-task-core' -or $stamp.schema_version -ne $version) {
+    $skill = if ($stamp -is [pscustomobject] -and $stamp.PSObject.Properties['skill']) { $stamp.skill } else { $null }
+    $stamped = if ($stamp -is [pscustomobject] -and $stamp.PSObject.Properties['schema_version']) { $stamp.schema_version } else { $null }
+    if ($skill -cne 'background-task-core' -or $stamped -ne $version) {
         throw ("The companion's configuration is not at schema $version; run $($script:BackgroundTaskCoreConfigCli) migrate, " +
                'review the plan, then rerun it with --apply and commit in the companion')
     }
