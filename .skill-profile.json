@@ -1,4 +1,5 @@
 {
+  "schema_version": 1,
   "selected": {
     "README_CN.md": {
       "why": "Chinese-speaking users install and read it"
@@ -10,23 +11,27 @@
       "why": "synthetic inputs for the read-only plan command shown in the README",
       "watch": [
         "tools/make_fixtures.py",
-        "scripts/background_task_core/registry.py"
+        "scripts/background_task_core/registry.py",
+        "config.schema.json"
       ]
     }
   },
   "pending": {},
   "declined": {
-    "CONFIG.md": {
-      "why": "configuration instructions live in the skill's configuration reference, which the skill loads",
-      "reopen": "a config.contract.json exists to render the field table from"
-    },
     "DATA.md": {
-      "why": "companion layout is storage.contract.json; initialization and recovery live in the configuration reference",
+      "why": "companion layout is storage.contract.json and its README is generated from it; recovery lives in the configuration reference",
       "reopen": "companion setup or retention instructions no longer fit the configuration reference"
     },
     "docs/architecture.md": {
       "why": "module roles live in each module's docstring and the change guide lists the steps per panel",
       "reopen": "the repository accepts outside changes"
     }
-  }
+  },
+  "badges": [
+    {
+      "label": "Platform",
+      "message": "Windows",
+      "color": "green"
+    }
+  ]
 }

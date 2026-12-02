@@ -33,20 +33,58 @@ function Get-BackgroundTaskCoreStartupMutexName {
     return 'Global\BackgroundTaskCoreStartup_' + ([BitConverter]::ToString($digest).Replace('-', '').ToLowerInvariant())
 }
 
-# The private companion named by BACKGROUND_TASK_CORE_CONFIG holds one launcher binding per machine,
-# data/machines/<CLAUDE_MACHINE_ID>/launcher-binding.json, because every value in it is a path on that machine.
+# config.schema.json at the repository root defines the machine document; each leaf's x-launcher-env names the
+# variables the launcher exports for it. This helper reads that mapping from the schema, so the field list has
+# one home. CONFIG.md is generated from the same schema.
+$script:BackgroundTaskCoreConfigCli = 'python skills/automation-management/scripts/config_cli.py'
+
+function Get-BackgroundTaskCoreConfigSchema {
+    $path = Join-Path (Split-Path -Parent $PSScriptRoot) 'config.schema.json'
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw 'config.schema.json is missing from the background-task-core checkout' }
+    return (Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json)
+}
+
+# [ordered] group -> field -> @{Env=@(names); Required=$bool}, plus the group's own requiredness and optionality.
+function Get-BackgroundTaskCoreMachineFields {
+    param($Schema = (Get-BackgroundTaskCoreConfigSchema))
+    $machine = $Schema.'$defs'.machine
+    $groups = [ordered]@{}
+    foreach ($group in $machine.properties.PSObject.Properties) {
+        $node = $group.Value
+        $fields = [ordered]@{}
+        foreach ($field in $node.properties.PSObject.Properties) {
+            $fields[$field.Name] = @{Env=@($field.Value.'x-launcher-env'); Required=(@($node.required) -contains $field.Name)}
+        }
+        $groups[$group.Name] = @{Fields=$fields; Required=(@($machine.required) -contains $group.Name); Optional=[bool]$node.'x-optional'}
+    }
+    return $groups
+}
+
+# The private companion named by BACKGROUND_TASK_CORE_CONFIG holds one machine document per machine,
+# config/machines/<CLAUDE_MACHINE_ID>.json, because every value in it is a path on that machine.
 # The id is read from this process and then from HKCU\Environment, so a process started before it was
-# set still finds it. An unset variable is a refusal, never a guessed location.
+# set still finds it. An unset variable is a refusal, never a guessed location. The companion's stamp
+# must name this skill and this release's schema version; a legacy or older companion is migrated first.
 function Get-BackgroundTaskCoreDefaultBindingFile {
     if (-not $env:BACKGROUND_TASK_CORE_CONFIG) {
-        throw 'BACKGROUND_TASK_CORE_CONFIG is not set; it names the private companion that holds data/machines/<CLAUDE_MACHINE_ID>/launcher-binding.json'
+        throw 'BACKGROUND_TASK_CORE_CONFIG is not set; it names the private companion that holds config/machines/<CLAUDE_MACHINE_ID>.json'
     }
     $machine = $env:CLAUDE_MACHINE_ID
     if (-not $machine) { $machine = [Environment]::GetEnvironmentVariable('CLAUDE_MACHINE_ID', 'User') }
     if (-not $machine -or -not $machine.Trim()) {
-        throw 'CLAUDE_MACHINE_ID is not set; set it once per machine as a user environment variable (there is no default binding)'
+        throw 'CLAUDE_MACHINE_ID is not set; set it once per machine as a user environment variable (there is no default machine)'
     }
-    return Join-Path $env:BACKGROUND_TASK_CORE_CONFIG ('data\machines\' + $machine.Trim() + '\launcher-binding.json')
+    $stampFile = Join-Path $env:BACKGROUND_TASK_CORE_CONFIG '.skill-config.json'
+    $version = (Get-BackgroundTaskCoreConfigSchema).'x-config'.schema_version
+    $stamp = $null
+    if (Test-Path -LiteralPath $stampFile -PathType Leaf) {
+        try { $stamp = Get-Content -LiteralPath $stampFile -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $stamp = $null }
+    }
+    if (-not $stamp -or $stamp.skill -cne 'background-task-core' -or $stamp.schema_version -ne $version) {
+        throw ("The companion's configuration is not at schema $version; run $($script:BackgroundTaskCoreConfigCli) migrate, " +
+               'review the plan, then rerun it with --apply and commit in the companion')
+    }
+    return Join-Path $env:BACKGROUND_TASK_CORE_CONFIG ('config\machines\' + $machine.Trim() + '.json')
 }
 
 function Read-BackgroundTaskCoreLauncherBinding {
@@ -59,12 +97,9 @@ function Read-BackgroundTaskCoreLauncherBinding {
     $runtime = @{}
     $environment = @{}
     $uiFromBinding = $false
-    $allowed = @('DB','CATEGORIES','HEALTH','ALLOWLIST','HISTORY','STATUS_SNAPSHOT','CATALOG_SNAPSHOT',
-        'REMINDER_CLI','REMINDER_DB','ACTION_WORKSPACE','AGENT_TASK_ID','DELETE_FOLLOWUP',
-        'DELETED_ARCHIVE','SKILLS','SKILL_ARCHIVE','MEMORY','CLAUDE','REPOS','PLUGIN_CACHE',
-        'SESSIONS','CONVO_CACHE','MEMORY_ARCHIVER','VISIBILITY','CODEX','IDENTITIES',
-        'LLMCALL_LEDGER','LLMCALL_CHAIN') | ForEach-Object { 'BACKGROUND_TASK_CORE_' + $_ }
-    $allowed += @('SCHEDULE_REMINDER_CONFIG','SCHEDULE_DB_PATH','AGENT_CENTER_RUNS','LLMCALL_CONFIG')
+    $groups = Get-BackgroundTaskCoreMachineFields
+    $allowed = @(foreach ($g in $groups.Values) { foreach ($f in $g.Fields.Values) { $f.Env } }) |
+        Where-Object { $_ -cnotin $variables }
     if ($Overrides.Count) {
         if ($Overrides.Count -ne $names.Count) { throw 'Explicit runtime override must be a complete set' }
         foreach ($name in $names) { $runtime[$name] = $Overrides[$name] }
@@ -80,7 +115,8 @@ function Read-BackgroundTaskCoreLauncherBinding {
             if (-not $BindingFile) { $BindingFile = Get-BackgroundTaskCoreDefaultBindingFile }
             Assert-BackgroundTaskCoreAbsolutePath $BindingFile
             if (-not (Test-Path -LiteralPath $BindingFile -PathType Leaf)) {
-                throw 'Launcher binding unavailable; create reviewed data/machines/<CLAUDE_MACHINE_ID>/launcher-binding.json in the private background-task-core companion, or supply -BindingFile'
+                throw ('Machine document unavailable; write config/machines/<CLAUDE_MACHINE_ID>.json in the private background-task-core ' +
+                       "companion ($($script:BackgroundTaskCoreConfigCli) set machines:<id> /runtime/python <path> and so on), or supply -BindingFile")
             }
             $raw = Get-Content -LiteralPath $BindingFile -Raw -Encoding UTF8
             # Consume whole string tokens so strings containing colons are not mistaken for keys.
@@ -93,26 +129,40 @@ function Read-BackgroundTaskCoreLauncherBinding {
                 }
             }
             $document = $raw | ConvertFrom-Json
-            if ($document -isnot [pscustomobject]) { throw 'Launcher binding must be a JSON object' }
+            if ($document -isnot [pscustomobject]) { throw 'Machine document must be a JSON object' }
             foreach ($key in $document.PSObject.Properties.Name) {
-                if ($key -cnotin @('schemaVersion','runtime','environment')) { throw 'Unknown launcher binding key' }
+                if (-not $groups.Contains($key)) { throw "Unknown machine document group $key (config.schema.json)" }
             }
-            if (-not $document.PSObject.Properties['schemaVersion'] -or
-                $document.schemaVersion -isnot [int] -or $document.schemaVersion -ne 1 -or
-                -not $document.PSObject.Properties['runtime'] -or $document.runtime -isnot [pscustomobject] -or
-                -not $document.PSObject.Properties['environment'] -or $document.environment -isnot [pscustomobject]) {
-                throw 'Launcher binding requires schemaVersion 1, runtime and environment objects'
-            }
-            foreach ($property in $document.runtime.PSObject.Properties) {
-                if ($property.Name -cnotin $names) { throw 'Unknown runtime binding key' }
-                $runtime[$property.Name] = $property.Value
+            foreach ($groupName in $groups.Keys) {
+                $group = $groups[$groupName]
+                $present = $document.PSObject.Properties[$groupName]
+                if (-not $present) {
+                    if ($group.Required -and @($group.Fields.Values | Where-Object { $_.Required }).Count) {
+                        throw "Machine document requires the $groupName group"
+                    }
+                    continue
+                }
+                if ($present.Value -isnot [pscustomobject]) { throw "Machine document $groupName must be an object" }
+                foreach ($key in $present.Value.PSObject.Properties.Name) {
+                    if (-not $group.Fields.Contains($key)) { throw "Unknown machine document field $groupName/$key (config.schema.json)" }
+                }
+                foreach ($fieldName in $group.Fields.Keys) {
+                    $field = $group.Fields[$fieldName]
+                    $value = $present.Value.PSObject.Properties[$fieldName]
+                    if (-not $value -or $null -eq $value.Value) {
+                        if ($field.Required) { throw "Machine document requires $groupName/$fieldName" }
+                        continue
+                    }
+                    if ($value.Value -isnot [string]) { throw "Machine document $groupName/$fieldName must be a string" }
+                    foreach ($name in $field.Env) {
+                        $index = [array]::IndexOf($variables, $name)
+                        if ($index -ge 0) { $runtime[$names[$index]] = $value.Value }
+                        else { $environment[$name] = $value.Value }
+                    }
+                }
             }
             if ($runtime.Count -ne $names.Count) { throw 'Complete runtime binding required' }
             $uiFromBinding = $true
-            foreach ($property in $document.environment.PSObject.Properties) {
-                if ($property.Name -cnotin $allowed) { throw 'Unknown UI environment binding key' }
-                $environment[$property.Name] = $property.Value
-            }
         }
     }
     # Complete runtime overrides consume the existing UI environment as a set;

@@ -106,11 +106,17 @@ def categories_example() -> dict:
     }
 
 
+def machine_example() -> dict:
+    """One config/machines/<id>.json built from the synthetic `examples` in config.schema.json."""
+    schema = json.loads((Path(__file__).resolve().parents[1] / "config.schema.json").read_text(encoding="utf-8"))
+    machine = schema["$defs"]["machine"]["properties"]
+    return {group: {field: leaf["examples"][0] for field, leaf in node["properties"].items()}
+            for group, node in machine.items()}
+
+
 def generate_storage_schemas(output: Path, *, repo_layout=False) -> None:
     documents = {
-        "launcher-binding.json.example": {"schemaVersion": 1, "runtime": {
-            "InstalledRoot": "C:/Acme/runtime/installed", "StateRoot": "C:/AcmePrivate/registration"},
-            "environment": {"BACKGROUND_TASK_CORE_DB": "C:/AcmePrivate/console.sqlite3"}},
+        "machines.json.example": machine_example(),
         "examples/run-events-2030-01.jsonl.example": {"e": 1, "r": 1, "t": "AcmeTask", "i": 100,
                                                       "ts": "2030-01-01 00:00:00", "rc": None},
     }

@@ -4,7 +4,14 @@
 ![Infra](https://img.shields.io/badge/Infra-yes-teal) ![Layer](https://img.shields.io/badge/Layer-L4%20scheduling-yellow) ![Kind](https://img.shields.io/badge/Kind-scheduler-informational) ![Residence](https://img.shields.io/badge/Residence-resident-brightgreen) ![Autostart](https://img.shields.io/badge/Autostart-logon%20task-brightgreen) ![Visibility](https://img.shields.io/badge/Visibility-public-brightgreen)
 <!-- infra:badges:end -->
 
-[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
+<!-- generated:badges -->
+[![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
+[![Version: v1.0.1](https://img.shields.io/badge/Version-v1.0.1-blue)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+![Platform: Windows](https://img.shields.io/badge/Platform-Windows-green)
+[![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
+<!-- /generated:badges -->
 
 [English](README.md) | 中文
 
@@ -24,7 +31,7 @@ Windows 计划任务负责触发。background-task-core 保管每个任务的声
 
 ## 安装
 
-需要 Windows 和 Python 3.11 或更新版本。安装和启动命令见 [README.md](README.md) 的 Install 一节。控制台只认环境变量，由启动器从私有伴生仓设置，逐项说明见 [configuration.md](skills/automation-management/reference/configuration.md)。
+需要 Windows 和 Python 3.11 或更新版本。安装和启动命令见 [README.md](README.md) 的 Install 一节。设置放在私有伴生仓里，每台机器一份 `config/machines/<CLAUDE_MACHINE_ID>.json`，结构由 [config.schema.json](config.schema.json) 定义，逐项说明见由它生成的 [CONFIG.md](CONFIG.md)；启动器把它们导出成控制台读取的环境变量。配置命令 `python skills/automation-management/scripts/config_cli.py`（`doctor`、`set`、`migrate`）另需 `pip install "jsonschema>=4.17"`。恢复与备份见 [configuration.md](skills/automation-management/reference/configuration.md)。
 
 ## 局限
 

@@ -13,13 +13,43 @@
       "retention_rule": {"class": "core", "rule": "Keep while the companion exists."}
     },
     {
+      "artifact_id": "config_stamp",
+      "path_pattern": ".skill-config.json",
+      "purpose": "Which skill and schema version the companion's configuration follows, and the release that wrote it.",
+      "schema": "JSON object: skill, integer schema_version, release (vX.Y.Z)",
+      "producer": "skills/automation-management/scripts/config_cli.py init and migrate --apply",
+      "consumer_or_final_deliverable": "windows/background-task-core-binding.ps1 stamp check, config_cli.py doctor and the companion README badge",
+      "rebuild_or_restore": "Restore from the PRIVATE companion history; config_cli.py migrate rewrites it after a reviewed plan.",
+      "retention_rule": {"class": "core", "rule": "Keep while the companion holds configuration."}
+    },
+    {
+      "artifact_id": "companion_marker",
+      "path_pattern": ".companion",
+      "purpose": "Resolver marker naming the skill this companion belongs to.",
+      "schema": "Single skill name line",
+      "producer": "skills/automation-management/scripts/config_cli.py init",
+      "consumer_or_final_deliverable": "fleet_guards.runtime.companion_resolver",
+      "rebuild_or_restore": "Rewritten by config_cli.py init.",
+      "retention_rule": {"class": "core", "rule": "Keep while marker-based discovery is used."}
+    },
+    {
+      "artifact_id": "config_machines",
+      "path_pattern": "config/machines/*.json",
+      "purpose": "One launcher binding per machine, keyed by CLAUDE_MACHINE_ID: installed runtime roots and the console's source paths.",
+      "schema": "config.schema.json#/$defs/machine",
+      "producer": "The owner through skills/automation-management/scripts/config_cli.py set, unset and migrate",
+      "consumer_or_final_deliverable": "windows/background-task-core-binding.ps1 for every Windows entrypoint, and the restore of a new machine",
+      "rebuild_or_restore": "Restore from the PRIVATE companion history, then check with python -m background_task_core runtime-status.",
+      "retention_rule": {"class": "core", "rule": "Keep one document per active machine."}
+    },
+    {
       "artifact_id": "console_categories",
-      "path_pattern": "categories.json",
-      "purpose": "The console's task category map.",
-      "schema": "skills/automation-management/reference/configuration.md: BACKGROUND_TASK_CORE_CATEGORIES",
-      "producer": "Reviewed operator configuration and console category edits",
-      "consumer_or_final_deliverable": "scripts/background_task_core registry and lifecycle",
-      "rebuild_or_restore": "Restore the reviewed private configuration and its version history.",
+      "path_pattern": "config/categories.json",
+      "purpose": "Category map the console reads when the machine document names no console/categories file.",
+      "schema": "config.schema.json x-config/assets/categories; shape in scripts/background_task_core/categories.example.json",
+      "producer": "The owner, and the console's category editor acting for the owner",
+      "consumer_or_final_deliverable": "scripts/background_task_core server and lifecycle",
+      "rebuild_or_restore": "Restore from the PRIVATE companion history.",
       "retention_rule": {"class": "core", "rule": "Keep the active map; retire only after its replacement is verified."}
     },
     {
@@ -41,16 +71,6 @@
       "consumer_or_final_deliverable": "Console task delete (skills/automation-management/reference/registration.md)",
       "rebuild_or_restore": "Restore from the companion's version history.",
       "retention_rule": {"class": "core", "rule": "Keep while the console delete action calls it."}
-    },
-    {
-      "artifact_id": "launcher_bindings",
-      "path_pattern": "data/machines/*/launcher-binding.json",
-      "purpose": "Each machine's installed launcher binding: runtime roots and BACKGROUND_TASK_CORE_* environment.",
-      "schema": "launcher-binding.json.example",
-      "producer": "windows/background-task-core-binding.ps1 and reviewed operator configuration",
-      "consumer_or_final_deliverable": "Every Windows entrypoint, selected by CLAUDE_MACHINE_ID",
-      "rebuild_or_restore": "Restore from version history, then check with python -m background_task_core runtime-status.",
-      "retention_rule": {"class": "core", "rule": "Keep one binding per active machine."}
     },
     {
       "artifact_id": "declarations_bootstrap",

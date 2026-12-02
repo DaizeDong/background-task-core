@@ -1,10 +1,10 @@
 {
   "_comment": "Path classes (TOOL, FIXTURE, DATA) per fleet-guards docs/DATA_BOUNDARY.md; enforced by tools/data_boundary.py through .githooks.",
-  "_audited": "The runtime database, durable monthly event export, registration state and launcher configuration live in the PRIVATE companion. The database, the DPAPI vault, registration locks and stages, the ingest stamp and the refreshed status snapshot are local state there and are not versioned; the monthly run-events/YYYY-MM.jsonl text export is the versioned history. It preserves normalized events beyond the rotating OS log window but is not a complete database restore. This manifest names source-relative forbidden runtime DATA paths; background-task-core/ covers the database, run events, registration state and vault as one directory.",
+  "_audited": "The runtime database, durable monthly event export, registration state and the machine configuration (config/machines/<id>.json, schema in config.schema.json) live in the PRIVATE companion. The database, the DPAPI vault, registration locks and stages, the ingest stamp and the refreshed status snapshot are local state there and are not versioned; the monthly run-events/YYYY-MM.jsonl text export is the versioned history. It preserves normalized events beyond the rotating OS log window but is not a complete database restore. This manifest names source-relative forbidden runtime DATA paths; background-task-core/ covers the database, run events, registration state and vault as one directory.",
   "data": [
     "background-task-core/",
     "data/recovery/",
-    "launcher-binding.json",
+    "config/",
     "machines/",
     "declarations-*/",
     "user-state/",
@@ -21,7 +21,7 @@
     "examples/installations.request.example.json",
     "examples/run-events-2030-01.jsonl.example",
     "scripts/background_task_core/categories.example.json",
-    "launcher-binding.json.example"
+    "machines.json.example"
   ],
   "_data_home": "A PRIVATE companion outside this repo, resolved at runtime through fleet_guards.runtime (fleet-guards tools/datadir.py) by the convention that file documents. Deliberately not named here: a public repo that spells out which private repo it pairs with has published the link between them, and the resolver derives the name anyway, so writing it down buys nothing. If this tool ever needs to record real-run output, it goes THERE -- never back into this repo.",
   "_run_shape_probes": [

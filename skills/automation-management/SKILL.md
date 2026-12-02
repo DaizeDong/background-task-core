@@ -81,7 +81,9 @@ Load each file only when its condition holds:
 - [registration.md](reference/registration.md): calling the authority directly or reading a refusal
   (creation check, plan, apply, control, delete, reconcile, runtime configuration).
 - [health.md](reference/health.md): declaring `checks` or diagnosing a health verdict or observation pass.
-- [configuration.md](reference/configuration.md): installing, configuring, switching or backing up the
-  console, or a view that reads NOT CHECKED or UNINITIALISED.
+- [CONFIG.md](../../CONFIG.md): reading or changing a setting, a machine document or its launcher
+  variable, or migrating the companion after a release (generated from `config.schema.json`).
+- [configuration.md](reference/configuration.md): installing, switching or backing up the console, or a
+  view that reads NOT CHECKED or UNINITIALISED.
 - [work-views.md](reference/work-views.md): changing the console's work, todo-action or repair views.
 - [changing-this.md](reference/changing-this.md): before changing any background-task-core code.

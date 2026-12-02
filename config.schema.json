@@ -1,0 +1,679 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skill-config:background-task-core",
+  "title": "Background Task Core Configuration",
+  "description": "Everything the console and its launchers read from the private companion: one launcher binding per machine and an optional category map.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "machines": {
+      "type": "object",
+      "description": "Launcher bindings keyed by CLAUDE_MACHINE_ID.",
+      "additionalProperties": {
+        "$ref": "#/$defs/machine"
+      }
+    }
+  },
+  "x-config": {
+    "schema_version": 1,
+    "skill": "background-task-core",
+    "discovery": {
+      "env": "BACKGROUND_TASK_CORE_CONFIG",
+      "sibling": "background-task-core-config"
+    },
+    "documents": {
+      "machines": {
+        "artifact": "config_machines"
+      }
+    },
+    "assets": {
+      "categories": {
+        "artifact": "console_categories",
+        "format": "text",
+        "required": false,
+        "description": "Category map the console reads when a machine names no console/categories file; the console validates it and names every broken entry."
+      }
+    },
+    "env": {
+      "CLAUDE_MACHINE_ID": {
+        "type": "string",
+        "description": "Selects config/machines/<id>.json; read from the process, then the user environment. Unset is a refusal, never a guessed machine."
+      },
+      "CLAUDE_MACHINE_ROLE": {
+        "type": "string",
+        "description": "secondary refuses task registration on that machine; unset means primary."
+      },
+      "BACKGROUND_TASK_CORE_READ_ONLY": {
+        "type": "boolean",
+        "description": "1 disables every write route of the console."
+      },
+      "BACKGROUND_TASK_CORE_DELETE_WITHOUT_AUTHORITY": {
+        "type": "boolean",
+        "description": "1 lets a process without Controller settings delete tasks as unmanaged; otherwise such a process refuses every delete."
+      },
+      "BACKGROUND_TASK_CORE_OBSERVATION_BINDING": {
+        "type": "string",
+        "description": "Observation collector binding for the health monitor; unset uses collector-binding.json beside health/status_snapshot."
+      },
+      "BACKGROUND_TASK_CORE_OBSERVATION_PYTHON": {
+        "type": "string",
+        "description": "Interpreter of the observation collector; unset uses the installed runtime's."
+      },
+      "LLMCALL_LEDGER": {
+        "type": "string",
+        "description": "llmcall's own ledger variable, used when llm/ledger is null; empty, 0, off or false disables the ledger view."
+      }
+    },
+    "commands": {
+      "cli": "skills/automation-management/scripts/config_cli.py"
+    }
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "pattern": "^(?:[A-Za-z]:[\\\\/]|\\\\\\\\[^\\\\/]+[\\\\/][^\\\\/]+[\\\\/])[^\\u0000-\\u001f\"*?]*$",
+      "description": "A complete absolute Windows path."
+    },
+    "optional_path": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(?:[A-Za-z]:[\\\\/]|\\\\\\\\[^\\\\/]+[\\\\/][^\\\\/]+[\\\\/])[^\\u0000-\\u001f\"*?]*$",
+      "description": "A complete absolute Windows path, or null for an unconfigured source."
+    },
+    "machine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtime",
+        "console",
+        "health",
+        "deletion",
+        "maintenance",
+        "llm"
+      ],
+      "description": "One machine's launcher binding. Every value is a path on that machine, so each machine has its own file.",
+      "properties": {
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "python",
+            "artifact_resolver",
+            "installed_root",
+            "runtime_config",
+            "private_root",
+            "state_root",
+            "vault_root"
+          ],
+          "description": "The installed runtime the launcher resolves; every entrypoint needs all seven.",
+          "properties": {
+            "python": {
+              "$ref": "#/$defs/path",
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_PYTHON"
+              ],
+              "description": "Base interpreter that runs the installed launcher.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_PYTHON`.",
+              "examples": [
+                "C:/Acme/runtime/python/python.exe"
+              ]
+            },
+            "artifact_resolver": {
+              "$ref": "#/$defs/path",
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_ARTIFACT_RESOLVER"
+              ],
+              "description": "Runtime bootstrap archive that resolves the installed artifacts.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_ARTIFACT_RESOLVER`.",
+              "examples": [
+                "C:/Acme/runtime/runtime-bootstrap.pyz"
+              ]
+            },
+            "installed_root": {
+              "$ref": "#/$defs/path",
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_INSTALLED_ROOT"
+              ],
+              "description": "Installed generation root that holds launch.py and current.json.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_INSTALLED_ROOT`.",
+              "examples": [
+                "C:/Acme/runtime/installed"
+              ]
+            },
+            "runtime_config": {
+              "$ref": "#/$defs/path",
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_RUNTIME_CONFIG"
+              ],
+              "description": "Reviewed Controller configuration file of the registration authority.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_RUNTIME_CONFIG`.",
+              "examples": [
+                "C:/AcmePrivate/authority/runtime-config.json"
+              ]
+            },
+            "private_root": {
+              "$ref": "#/$defs/path",
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_PRIVATE_ROOT"
+              ],
+              "description": "Declaration root of the registration authority.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_PRIVATE_ROOT`.",
+              "examples": [
+                "C:/AcmePrivate/declarations"
+              ]
+            },
+            "state_root": {
+              "$ref": "#/$defs/path",
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_STATE_ROOT"
+              ],
+              "description": "Journal, receipt and pointer root of the registration authority.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_STATE_ROOT`.",
+              "examples": [
+                "C:/AcmePrivate/registration"
+              ]
+            },
+            "vault_root": {
+              "$ref": "#/$defs/path",
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_VAULT_ROOT"
+              ],
+              "description": "Encrypted before-image root of the registration authority.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_VAULT_ROOT`.",
+              "examples": [
+                "C:/AcmePrivate/vault"
+              ]
+            }
+          }
+        },
+        "console": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "database"
+          ],
+          "description": "The console's read model and category map.",
+          "properties": {
+            "database": {
+              "$ref": "#/$defs/path",
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_DB"
+              ],
+              "description": "Existing SQLite file the ingester writes and the page reads; the launcher never creates or migrates it.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_DB`.",
+              "examples": [
+                "C:/AcmePrivate/console.sqlite3"
+              ]
+            },
+            "categories": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_CATEGORIES"
+              ],
+              "description": "Category map file; null reads the categories asset in the companion, and a missing file reads unconfigured.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_CATEGORIES`.",
+              "examples": [
+                "C:/AcmePrivate/projections/categories.json"
+              ]
+            },
+            "conversation_cache": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_CONVO_CACHE"
+              ],
+              "description": "Conversation component cache file; null rescans every transcript on the first load of each page.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_CONVO_CACHE`.",
+              "examples": [
+                "C:/AcmePrivate/user-state/convo-cache.json"
+              ]
+            }
+          }
+        },
+        "health": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Inputs of the health and coverage columns; each null source reads NOT CHECKED.",
+          "properties": {
+            "watch_list": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_HEALTH"
+              ],
+              "description": "Health watch list in the task-health.json shape; null leaves the health-coverage column NOT CHECKED.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_HEALTH`.",
+              "examples": [
+                "C:/AcmePrivate/projections/task-health.json"
+              ]
+            },
+            "backup_allowlist": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_ALLOWLIST"
+              ],
+              "description": "PowerShell file with the $TaskNames backup allow-list; null leaves the backup-coverage check NOT CHECKED.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_ALLOWLIST`.",
+              "examples": [
+                "C:/AcmePrivate/projections/TaskNames.ps1"
+              ]
+            },
+            "history_log": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_HISTORY"
+              ],
+              "description": "Health monitor poll-observation log; null leaves the observation columns NOT CHECKED and ingest skips the health half.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_HISTORY`.",
+              "examples": [
+                "C:/AcmeLogs/task-health-monitor.log"
+              ]
+            },
+            "status_snapshot": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_STATUS_SNAPSHOT"
+              ],
+              "description": "Captured component observations; null leaves component health unchecked.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_STATUS_SNAPSHOT`.",
+              "examples": [
+                "C:/AcmePrivate/observations/status-snapshot.json"
+              ]
+            },
+            "catalog_snapshot": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_CATALOG_SNAPSHOT"
+              ],
+              "description": "Captured component catalog; null leaves the catalog inventory unchecked.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_CATALOG_SNAPSHOT`.",
+              "examples": [
+                "C:/AcmePrivate/observations/catalog-snapshot.json"
+              ]
+            }
+          }
+        },
+        "deletion": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What a console task delete does around the Scheduler step.",
+          "properties": {
+            "followup_hook": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_DELETE_FOLLOWUP"
+              ],
+              "description": "Private follow-up hook run after the Scheduler step; null still deletes and reports the result as partial.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_DELETE_FOLLOWUP`.",
+              "examples": [
+                "C:/AcmePrivate/tools/delete_followup.py"
+              ]
+            },
+            "unmanaged_archive": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_DELETED_ARCHIVE"
+              ],
+              "description": "Directory that keeps an unmanaged task's XML and receipt before deletion; null blocks deleting unmanaged tasks.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_DELETED_ARCHIVE`.",
+              "examples": [
+                "C:/AcmePrivate/user-state/deleted-tasks"
+              ]
+            }
+          }
+        },
+        "work": {
+          "type": "object",
+          "x-optional": true,
+          "additionalProperties": false,
+          "required": [
+            "reminder_cli",
+            "reminder_db"
+          ],
+          "description": "The shared work records view; off while absent, and when present it needs both the reader and its database.",
+          "properties": {
+            "reminder_cli": {
+              "$ref": "#/$defs/path",
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_REMINDER_CLI"
+              ],
+              "description": "The reminder owner's reminder.py, which reads and writes work records.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_REMINDER_CLI`.",
+              "examples": [
+                "C:/Acme/reminder/scripts/reminder.py"
+              ]
+            },
+            "reminder_db": {
+              "$ref": "#/$defs/path",
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_REMINDER_DB",
+                "SCHEDULE_DB_PATH"
+              ],
+              "description": "Existing work database; the console and the reminder child process both use it.",
+              "x-doc": "Launcher variables: `BACKGROUND_TASK_CORE_REMINDER_DB`, `SCHEDULE_DB_PATH`.",
+              "examples": [
+                "C:/AcmePrivate/reminder/db.sqlite3"
+              ]
+            },
+            "reminder_companion": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "SCHEDULE_REMINDER_CONFIG"
+              ],
+              "description": "The reminder owner's companion root, handed to the reminder child process; null lets the child resolve its own.",
+              "x-doc": "Launcher variable: `SCHEDULE_REMINDER_CONFIG`.",
+              "examples": [
+                "C:/AcmePrivate/reminder-companion"
+              ]
+            },
+            "agent_runs": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "AGENT_CENTER_RUNS"
+              ],
+              "description": "Agent run directory handed to the reminder child process; null keeps the child's own default.",
+              "x-doc": "Launcher variable: `AGENT_CENTER_RUNS`.",
+              "examples": [
+                "C:/AcmePrivate/reminder-companion/agent-runs"
+              ]
+            },
+            "action_workspace": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_ACTION_WORKSPACE"
+              ],
+              "description": "Private directory for agent workspaces; null makes automatic todo actions unavailable.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_ACTION_WORKSPACE`.",
+              "examples": [
+                "C:/AcmePrivate/todo-actions"
+              ]
+            },
+            "agent_task_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_AGENT_TASK_ID"
+              ],
+              "description": "Registered owner/task id of the agent tick that an accepted agent action runs at once; null disables the agent offer.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_AGENT_TASK_ID`.",
+              "examples": [
+                "acme-reminder/tick"
+              ]
+            }
+          }
+        },
+        "maintenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sources of the maintenance components; each null source reads NOT CHECKED and offers no action.",
+          "properties": {
+            "skills_dir": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_SKILLS"
+              ],
+              "description": "Skills directory shown in the skills panel.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_SKILLS`.",
+              "examples": [
+                "C:/AcmeHome/.agent/skills"
+              ]
+            },
+            "skill_archive": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_SKILL_ARCHIVE"
+              ],
+              "description": "Where archived skills go; null hides the archive button.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_SKILL_ARCHIVE`.",
+              "examples": [
+                "C:/AcmeHome/.agent/skills-archive"
+              ]
+            },
+            "memory_dir": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_MEMORY"
+              ],
+              "description": "Memory directory shown in the memory panel.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_MEMORY`.",
+              "examples": [
+                "C:/AcmeHome/.agent/memory"
+              ]
+            },
+            "memory_archiver": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_MEMORY_ARCHIVER"
+              ],
+              "description": "Existing memory archiver script; null hides the archive button.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_MEMORY_ARCHIVER`.",
+              "examples": [
+                "C:/AcmeHome/.agent/scripts/archive_memory.py"
+              ]
+            },
+            "repos_dir": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_REPOS"
+              ],
+              "description": "Directory of git repositories shown in the repository panel.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_REPOS`.",
+              "examples": [
+                "C:/AcmeCode"
+              ]
+            },
+            "visibility_table": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_VISIBILITY"
+              ],
+              "description": "JSON object keyed by lowercase owner/repo with PUBLIC or PRIVATE; null reads every visibility as unknown.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_VISIBILITY`.",
+              "examples": [
+                "C:/AcmeHome/visibility.json"
+              ]
+            },
+            "identities_table": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_IDENTITIES"
+              ],
+              "description": "Table of login|display name|commit email lines; null leaves the account-match column NOT CHECKED. No address is ever rendered.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_IDENTITIES`.",
+              "examples": [
+                "C:/AcmeHome/identities.conf"
+              ]
+            },
+            "codex_home": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_CODEX"
+              ],
+              "description": "Home directory of a second agent CLI; null leaves that half of the maintenance view NOT CHECKED.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_CODEX`.",
+              "examples": [
+                "C:/AcmeHome/.second-agent"
+              ]
+            },
+            "plugin_cache": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_PLUGIN_CACHE"
+              ],
+              "description": "Plugin cache directory; null leaves the cache row NOT CHECKED and nothing deletable.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_PLUGIN_CACHE`.",
+              "examples": [
+                "C:/AcmeHome/.agent/plugins/cache"
+              ]
+            },
+            "sessions_dir": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_SESSIONS"
+              ],
+              "description": "Session transcript directory and root of the conversation chain; null makes export and fork refuse.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_SESSIONS`.",
+              "examples": [
+                "C:/AcmeHome/.agent/projects"
+              ]
+            },
+            "claude_cli": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_CLAUDE"
+              ],
+              "description": "CLI used for plugin actions; null searches PATH.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_CLAUDE`.",
+              "examples": [
+                "C:/AcmeHome/bin/agent.exe"
+              ]
+            }
+          }
+        },
+        "llm": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Where the model-call view reads the ledger and writes the fallback chain.",
+          "properties": {
+            "ledger": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_LLMCALL_LEDGER"
+              ],
+              "description": "Append-only call ledger; null uses LLMCALL_LEDGER, else every lane under the llmcall data directory.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_LLMCALL_LEDGER`.",
+              "examples": [
+                "C:/AcmePrivate/llmcall/ledger.jsonl"
+              ]
+            },
+            "chain": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "BACKGROUND_TASK_CORE_LLMCALL_CHAIN"
+              ],
+              "description": "File the call view writes the fallback-chain order into; null uses chain.txt under the llmcall runtime root.",
+              "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_LLMCALL_CHAIN`.",
+              "examples": [
+                "C:/AcmePrivate/llmcall/runtime/chain.txt"
+              ]
+            },
+            "llmcall_companion": {
+              "$ref": "#/$defs/optional_path",
+              "default": null,
+              "x-scope": "per-machine",
+              "x-path": "external",
+              "x-launcher-env": [
+                "LLMCALL_CONFIG"
+              ],
+              "description": "The llmcall companion root, handed to the processes the console starts; null lets llmcall resolve its own.",
+              "x-doc": "Launcher variable: `LLMCALL_CONFIG`.",
+              "examples": [
+                "C:/AcmePrivate/llm-companion"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

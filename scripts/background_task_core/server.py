@@ -290,7 +290,8 @@ def categories_path() -> Path | None:
     if explicit is not None:
         return explicit
     root = console_store.companion_root()
-    return root / "categories.json" if root is not None else None
+    # 伴生仓里的 categories 资产(config.schema.json x-config/assets/categories,路径归 storage.contract.json)。
+    return root / "config" / "categories.json" if root is not None else None
 
 
 def load_categories() -> tuple[list[dict], str | None]:

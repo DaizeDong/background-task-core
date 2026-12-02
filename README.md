@@ -6,9 +6,14 @@
 
 A loopback-only console and registration authority for the scheduled tasks of one Windows machine.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Windows-green?style=flat)](scripts/background_task_core/server.py)
-[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
+<!-- generated:badges -->
+[![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
+[![Version: v1.0.1](https://img.shields.io/badge/Version-v1.0.1-blue)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+![Platform: Windows](https://img.shields.io/badge/Platform-Windows-green)
+[![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
+<!-- /generated:badges -->
 
 ## What It Is
 
@@ -40,9 +45,12 @@ git config core.hooksPath .githooks
 python -m background_task_core.server --port 8787
 ```
 
-The console is configured only by environment variables, set by the launcher from a private
-companion; see [configuration.md](skills/automation-management/reference/configuration.md). The
-repository's own tasks are declared in [automation/tasks.json](automation/tasks.json) and installed
+Settings live in a private companion, one machine document per machine, defined by
+[config.schema.json](config.schema.json) and documented field by field in [CONFIG.md](CONFIG.md). The
+launchers export them as the environment variables the console reads. The configuration command
+`python skills/automation-management/scripts/config_cli.py` (`doctor`, `set`, `migrate`) also needs
+`pip install "jsonschema>=4.17"`. Recovery and backups are in
+[configuration.md](skills/automation-management/reference/configuration.md). The repository's own tasks are declared in [automation/tasks.json](automation/tasks.json) and installed
 with `python -m background_task_core install-skill`, like any skill's tasks.
 
 ## Read-Only Plan
@@ -71,6 +79,7 @@ are regenerated with `python tools/make_fixtures.py`.
 
 ## Documentation
 
+- [CONFIG.md](CONFIG.md)
 - [PHILOSOPHY.md](PHILOSOPHY.md)
 - [ROADMAP.md](ROADMAP.md)
 - [README_CN.md](README_CN.md)

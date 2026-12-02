@@ -5,7 +5,7 @@
 **不能破的不变量**,和**这个仓已经踩过的坑**。前者是设计决定,后者是事故记录,
 两样都不会因为有人加了一个面板就过期。
 
-要找清单:环境变量在同目录 `configuration.md` 的表,模块分工在 `scripts/background_task_core/` 各模块开头的文档字符串,路由在 `server.py` 里按 path 顺序读。
+要找清单:设置和它们的环境变量在仓根 `config.schema.json`(`CONFIG.md` 由它生成),模块分工在 `scripts/background_task_core/` 各模块开头的文档字符串,路由在 `server.py` 里按 path 顺序读。
 
 ---
 

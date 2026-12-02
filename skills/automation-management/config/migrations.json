@@ -1,0 +1,12 @@
+{
+  "transitions": [
+    {
+      "from": 0, "to": 1, "kind": "transform", "module": "0001_from_legacy.py",
+      "summary": "Adopt config.schema.json: each data/machines/<id>/launcher-binding.json becomes config/machines/<id>.json with named groups instead of raw variable names, and the root categories.json moves to config/categories.json",
+      "legacy_markers": ["data/machines/*/launcher-binding.json"],
+      "sources": ["data/machines/*/launcher-binding.json"],
+      "retire": ["/schemaVersion"],
+      "data_moves": [{"from": "categories.json", "to": "config/categories.json"}]
+    }
+  ]
+}
