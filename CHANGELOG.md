@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.1.1] - 2026-12-02
+
+- The launcher helper reads optional schema keys and the companion stamp safely under Set-StrictMode, which the console launcher and task-registry-check.ps1 use.
+
 ## [1.1.0] - 2026-12-02
 
 - Configuration is defined in `config.schema.json` (schema 1): one machine document per machine, `config/machines/<CLAUDE_MACHINE_ID>.json`, with named groups (runtime, console, health, deletion, work, maintenance, llm) instead of raw variable names. CONFIG.md is generated from it.
