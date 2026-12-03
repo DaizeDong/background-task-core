@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.1.2] - 2026-12-02
+
+- The creator language (zh-CN) is recorded in `.skill-profile.json`; README_CN.md is a full Chinese README with install, read-only plan and limits sections, and both READMEs carry the language switcher and a generated documentation list.
+
 ## [1.1.1] - 2026-12-02
 
 - The launcher helper reads optional schema keys and the companion stamp safely under Set-StrictMode, which the console launcher and task-registry-check.ps1 use.
