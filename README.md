@@ -1,5 +1,9 @@
 # background-task-core
 
+<!-- generated:languages -->
+**English** | [简体中文](README_CN.md)
+<!-- /generated:languages -->
+
 <!-- infra:badges:start -->
 ![Infra](https://img.shields.io/badge/Infra-yes-teal) ![Layer](https://img.shields.io/badge/Layer-L4%20scheduling-yellow) ![Kind](https://img.shields.io/badge/Kind-scheduler-informational) ![Residence](https://img.shields.io/badge/Residence-resident-brightgreen) ![Autostart](https://img.shields.io/badge/Autostart-logon%20task-brightgreen) ![Visibility](https://img.shields.io/badge/Visibility-public-brightgreen)
 <!-- infra:badges:end -->
@@ -79,10 +83,11 @@ are regenerated with `python tools/make_fixtures.py`.
 
 ## Documentation
 
+<!-- generated:docs -->
 - [CONFIG.md](CONFIG.md)
 - [PHILOSOPHY.md](PHILOSOPHY.md)
 - [ROADMAP.md](ROADMAP.md)
-- [README_CN.md](README_CN.md)
+<!-- /generated:docs -->
 
 ## Acknowledgements and Citation
 

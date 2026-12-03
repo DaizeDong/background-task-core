@@ -1,9 +1,6 @@
 {
   "schema_version": 1,
   "selected": {
-    "README_CN.md": {
-      "why": "Chinese-speaking users install and read it"
-    },
     "ROADMAP.md": {
       "why": "committed public work"
     },
@@ -33,5 +30,7 @@
       "message": "Windows",
       "color": "green"
     }
-  ]
+  ],
+  "creator_language": "zh-CN",
+  "paired": []
 }
