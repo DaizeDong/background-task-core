@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.2.0] - 2026-12-04
+
+- The companion follows `layout.json` (config schema 2), a described tree that replaces `storage.contract.json`: registration history in `data/registration/`, run events in `data/run-events/`, the vault as the machine-local secret `secrets/vault/`, and the console database, ingest stamp, status snapshot, collector locks, conversation cache and console logs under `%LOCALAPPDATA%/skill-local/background-task-core-<id8>/`. The adopted declaration set keeps its absolute path, so no registered task action, receipt or observation pin changes.
+- Code, launchers and health checks ask `fleet_guards.runtime.layout` for an address instead of joining companion paths; health checks may name `${LOCAL_ROOT}`. The wheel carries `layout.json`, so an installed runtime resolves the same tree.
+- Migration 0002 moves tracked files with `data_moves`, untracked ones (vault, database, locks, logs) with `local_moves`, and rewrites the paths in the machine documents, the collector binding and the delete hook configuration. Stop the console and pause the health monitor, run `config_cli.py migrate --apply`, regenerate the companion README and commit; another clone runs `migrate --inventory-local` before pulling and `migrate --apply --local-only` after. The vendored loader and owner CLI come from skill-smith v4.2.0 (loader v2).
+
 ## [1.1.2] - 2026-12-02
 
 - The creator language (zh-CN) is recorded in `.skill-profile.json`; README_CN.md is a full Chinese README with install, read-only plan and limits sections, and both READMEs carry the language switcher and a generated documentation list.
