@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.2.1] - 2026-12-04
+
+### Fixed
+
+- Refreshed the vendored config loader and CLI from skill-smith v4.2.1: `config_cli.py migrate` accepts a `*` pattern in the last segment of a `data_moves` source, and the loader marks nodes under a pinned data node so a pinned config document passes the config check.
+
 ## [1.2.0] - 2026-12-04
 
 - The companion follows `layout.json` (config schema 2), a described tree that replaces `storage.contract.json`: registration history in `data/registration/`, run events in `data/run-events/`, the vault as the machine-local secret `secrets/vault/`, and the console database, ingest stamp, status snapshot, collector locks, conversation cache and console logs under `%LOCALAPPDATA%/skill-local/background-task-core-<id8>/`. The adopted declaration set keeps its absolute path, so no registered task action, receipt or observation pin changes.
