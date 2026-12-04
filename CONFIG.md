@@ -115,18 +115,18 @@ Each file `config/machines/*.json` is one item; the file name is its key.
 - `/runtime/installed_root`: Launcher variable: `BACKGROUND_TASK_CORE_INSTALLED_ROOT`. Synthetic example: `"C:/Acme/runtime/installed"`.
 - `/runtime/runtime_config`: Launcher variable: `BACKGROUND_TASK_CORE_RUNTIME_CONFIG`. Synthetic example: `"C:/AcmePrivate/authority/runtime-config.json"`.
 - `/runtime/private_root`: Launcher variable: `BACKGROUND_TASK_CORE_PRIVATE_ROOT`. Synthetic example: `"C:/AcmePrivate/declarations"`.
-- `/runtime/state_root`: Launcher variable: `BACKGROUND_TASK_CORE_STATE_ROOT`. Synthetic example: `"C:/AcmePrivate/registration"`.
-- `/runtime/vault_root`: Launcher variable: `BACKGROUND_TASK_CORE_VAULT_ROOT`. Synthetic example: `"C:/AcmePrivate/vault"`.
-- `/console/database`: Launcher variable: `BACKGROUND_TASK_CORE_DB`. Synthetic example: `"C:/AcmePrivate/console.sqlite3"`.
+- `/runtime/state_root`: Launcher variable: `BACKGROUND_TASK_CORE_STATE_ROOT`. Synthetic example: `"C:/AcmePrivate/data/registration"`.
+- `/runtime/vault_root`: Launcher variable: `BACKGROUND_TASK_CORE_VAULT_ROOT`. Synthetic example: `"C:/AcmePrivate/secrets/vault"`.
+- `/console/database`: Launcher variable: `BACKGROUND_TASK_CORE_DB`. Synthetic example: `"C:/AcmeLocal/console/console.sqlite3"`.
 - `/console/categories`: Launcher variable: `BACKGROUND_TASK_CORE_CATEGORIES`. Synthetic example: `"C:/AcmePrivate/projections/categories.json"`.
-- `/console/conversation_cache`: Launcher variable: `BACKGROUND_TASK_CORE_CONVO_CACHE`. Synthetic example: `"C:/AcmePrivate/user-state/convo-cache.json"`.
+- `/console/conversation_cache`: Launcher variable: `BACKGROUND_TASK_CORE_CONVO_CACHE`. Synthetic example: `"C:/AcmeLocal/conversation-cache.json"`.
 - `/health/watch_list`: Launcher variable: `BACKGROUND_TASK_CORE_HEALTH`. Synthetic example: `"C:/AcmePrivate/projections/task-health.json"`.
 - `/health/backup_allowlist`: Launcher variable: `BACKGROUND_TASK_CORE_ALLOWLIST`. Synthetic example: `"C:/AcmePrivate/projections/TaskNames.ps1"`.
 - `/health/history_log`: Launcher variable: `BACKGROUND_TASK_CORE_HISTORY`. Synthetic example: `"C:/AcmeLogs/task-health-monitor.log"`.
-- `/health/status_snapshot`: Launcher variable: `BACKGROUND_TASK_CORE_STATUS_SNAPSHOT`. Synthetic example: `"C:/AcmePrivate/observations/status-snapshot.json"`.
+- `/health/status_snapshot`: Launcher variable: `BACKGROUND_TASK_CORE_STATUS_SNAPSHOT`. Synthetic example: `"C:/AcmeLocal/observations/status-snapshot.json"`.
 - `/health/catalog_snapshot`: Launcher variable: `BACKGROUND_TASK_CORE_CATALOG_SNAPSHOT`. Synthetic example: `"C:/AcmePrivate/observations/catalog-snapshot.json"`.
-- `/deletion/followup_hook`: Launcher variable: `BACKGROUND_TASK_CORE_DELETE_FOLLOWUP`. Synthetic example: `"C:/AcmePrivate/tools/delete_followup.py"`.
-- `/deletion/unmanaged_archive`: Launcher variable: `BACKGROUND_TASK_CORE_DELETED_ARCHIVE`. Synthetic example: `"C:/AcmePrivate/user-state/deleted-tasks"`.
+- `/deletion/followup_hook`: Launcher variable: `BACKGROUND_TASK_CORE_DELETE_FOLLOWUP`. Synthetic example: `"C:/AcmePrivate/data/delete-hook/delete_followup.py"`.
+- `/deletion/unmanaged_archive`: Launcher variable: `BACKGROUND_TASK_CORE_DELETED_ARCHIVE`. Synthetic example: `"C:/AcmePrivate/data/deleted-tasks"`.
 - `/work/reminder_cli`: Launcher variable: `BACKGROUND_TASK_CORE_REMINDER_CLI`. Synthetic example: `"C:/Acme/reminder/scripts/reminder.py"`.
 - `/work/reminder_db`: Launcher variables: `BACKGROUND_TASK_CORE_REMINDER_DB`, `SCHEDULE_DB_PATH`. Synthetic example: `"C:/AcmePrivate/reminder/db.sqlite3"`.
 - `/work/reminder_companion`: Launcher variable: `SCHEDULE_REMINDER_CONFIG`. Synthetic example: `"C:/AcmePrivate/reminder-companion"`.
@@ -172,7 +172,7 @@ No secrets are declared.
 | `CLAUDE_MACHINE_ROLE` | string | secondary refuses task registration on that machine; unset means primary. |
 | `BACKGROUND_TASK_CORE_READ_ONLY` | boolean | 1 disables every write route of the console. |
 | `BACKGROUND_TASK_CORE_DELETE_WITHOUT_AUTHORITY` | boolean | 1 lets a process without Controller settings delete tasks as unmanaged; otherwise such a process refuses every delete. |
-| `BACKGROUND_TASK_CORE_OBSERVATION_BINDING` | string | Observation collector binding for the health monitor; unset uses collector-binding.json beside health/status_snapshot. |
+| `BACKGROUND_TASK_CORE_OBSERVATION_BINDING` | string | Observation collector binding for the health monitor; unset uses the companion's `health-binding` layout node. |
 | `BACKGROUND_TASK_CORE_OBSERVATION_PYTHON` | string | Interpreter of the observation collector; unset uses the installed runtime's. |
 | `LLMCALL_LEDGER` | string | llmcall's own ledger variable, used when llm/ledger is null; empty, 0, off or false disables the ledger view. |
 <!-- /generated:config-env -->
@@ -181,4 +181,5 @@ No secrets are declared.
 
 <!-- generated:config-versions -->
 - Schema 1 (transform): Adopt config.schema.json: each data/machines/<id>/launcher-binding.json becomes config/machines/<id>.json with named groups instead of raw variable names, and the root categories.json moves to config/categories.json.
+- Schema 2 (transform): Adopt layout.json: the companion follows one described tree. Registration history moves to data/registration, run events to data/run-events, the delete archive, delete hook and shortcut icon to their own data nodes, and the vault to secrets/vault; the console database, ingest stamp, status snapshot, conversation cache and console logs become machine-local. Machine documents, the collector binding and the delete hook configuration have their paths rewritten. The adopted declaration set keeps its paths. Each machine then runs config/migrations/0002_local.py for its ignored files before the commit.
 <!-- /generated:config-versions -->

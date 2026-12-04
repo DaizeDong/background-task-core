@@ -3485,7 +3485,11 @@ def _same_dir(left, right):
 
 
 class _SkillPaths:
-    """${SKILL_ROOT} and ${COMPANION_ROOT}: what a launcher names and what a health check reads."""
+    """${SKILL_ROOT} and ${COMPANION_ROOT}: what a launcher names and what a health check reads.
+
+    ${LOCAL_ROOT} is the machine-local root of the skill's layout.json, for health checks only: a
+    launcher never names a machine-local path, because no %NAME% reference expands to it.
+    """
 
     def __init__(self, skill, skill_root, companion_root):
         home = _environment_value('USERPROFILE')
@@ -3504,12 +3508,18 @@ class _SkillPaths:
         if self.companion_root is not None:
             self.references['COMPANION_ROOT'] = '%' + self.companion_variable + '%'
             self.absolute['COMPANION_ROOT'] = str(self.companion_root)
+            if (self.skill_root / 'layout.json').is_file():
+                from fleet_guards.runtime import layout
+                local = layout(source_root=self.skill_root, companion=self.companion_root).local_root()
+                self.absolute['LOCAL_ROOT'] = str(local)
 
     def _substitute(self, text, table):
         def replace(match):
-            if match.group(1) not in ('SKILL_ROOT', 'COMPANION_ROOT'):
+            if match.group(1) not in ('SKILL_ROOT', 'COMPANION_ROOT', 'LOCAL_ROOT'):
                 raise ContractError('unknown_placeholder', match.group(1))
             if match.group(1) not in table:
+                if match.group(1) == 'LOCAL_ROOT':
+                    raise ContractError('local_root_unavailable', 'LOCAL_ROOT')
                 raise ContractError('companion_unresolved', 'COMPANION_ROOT')
             return table[match.group(1)]
         if '${' in _PLACEHOLDER.sub('', text):

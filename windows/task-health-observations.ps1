@@ -38,7 +38,7 @@ function Resolve-TaskHealthLaunchInputs {
     $snapshotPath = $configuration.Environment['BACKGROUND_TASK_CORE_STATUS_SNAPSHOT']
     Assert-BackgroundTaskCoreAbsolutePath $snapshotPath
     if (-not $ObservationBinding) {
-      $ObservationBinding = Join-Path (Split-Path -Parent $snapshotPath) 'collector-binding.json'
+      $ObservationBinding = Get-BackgroundTaskCoreLayoutPath health-binding
     }
   }
   Assert-BackgroundTaskCoreAbsolutePath $ObservationBinding

@@ -17,12 +17,15 @@ field in the schema, with its launcher variable and what null means, in the same
 
 `console/database` (`BACKGROUND_TASK_CORE_DB`) selects the exact database file. It is used as given,
 except that a path inside this source tree is refused. A process started without it uses the
-`fleet_guards` companion resolver (first existing of `BACKGROUND_TASK_CORE_DATA_DIR`,
-`BACKGROUND_TASK_CORE_CONFIG`, the sibling `background-task-core-config`) and the database
-`<root>/data/background-task-core/console.sqlite3`. Nothing is copied, initialized or migrated by an
-override, and resolution makes no Git or network calls.
+`console-db` node of [layout.json](../../../layout.json): the companion comes from
+`BACKGROUND_TASK_CORE_CONFIG` or the sibling `background-task-core-config`, and the database is
+machine-local under `%LOCALAPPDATA%/skill-local/background-task-core-<id8>/console/`. Nothing is
+copied, initialized or migrated by an override, and resolution makes no Git or network calls.
 
-The ingester appends the normalized run-event export to `run-events/YYYY-MM.jsonl` beside the database, one file per month of the event time. The database itself is local state and is not versioned; the monthly files are.
+The ingester appends the normalized run-event export to the companion's `run-events` node
+(`data/run-events/YYYY-MM.jsonl`), one file per month of the event time, and writes the `ingest-stamp`
+node beside the database after a successful full ingest. The database is a rebuildable read model and
+is not versioned; the monthly files are.
 
 Each optional capability reports its own unavailable state. Category writes refuse a path inside this source tree.
 
@@ -32,9 +35,9 @@ Create or clone the private companion, install `fleet-guards>=0.2.1` (`pip insta
 
 ### Recovery
 
-The registration journals, receipts and pointer under the companion's `data/background-task-core/registration/` are versioned there. The `vault/` objects they reference are DPAPI ciphertext bound to the Windows user and machine, so the companion keeps them as local, unversioned state together with `registration/locks/`, `registration/stages/`, `runlog-ingest-ok.txt` and the refreshed status snapshot; a journal whose vault object is missing cannot recover. `python -m background_task_core ingest --backfill` rebuilds only the retained health log and current event-log window, not the full database history.
+The registration journals, receipts and pointer under the companion's `data/registration/` are versioned there. The `secrets/vault/` objects they reference are DPAPI ciphertext bound to the Windows user and machine, so the vault is a secret with `track: local`: ignored, never copied and never regenerated. `registration/locks/` and the stage files are transient; the ingest stamp and the refreshed status snapshot are machine-local. A journal whose vault object is missing cannot recover. `python -m background_task_core ingest --backfill` rebuilds only the retained health log and current event-log window, not the full database history.
 
-Use `python -m background_task_core backup database` for a complete compressed SQLite snapshot and `python -m background_task_core backup registration` for current registration recovery evidence. Both default to the private companion's versioned `data/recovery/`, with no additional scheduler. See [recovery backups](#recovery-backups) for output options and machine-bound recovery limits. Monthly exports remain normalized event history; preserve the live database, vault and pending journals.
+Use `python -m background_task_core backup database` for a complete compressed SQLite snapshot and `python -m background_task_core backup registration` for current registration recovery evidence. Both default to the private companion's versioned `recovery` node (`data/recovery/`), with no additional scheduler. See [recovery backups](#recovery-backups) for output options and machine-bound recovery limits. Monthly exports remain normalized event history; preserve the live database, vault and pending journals.
 
 ## Recovery Backups
 

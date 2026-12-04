@@ -1,6 +1,6 @@
 {
   "_comment": "Path classes (TOOL, FIXTURE, DATA) per fleet-guards docs/DATA_BOUNDARY.md; enforced by tools/data_boundary.py through .githooks.",
-  "_audited": "The runtime database, durable monthly event export, registration state and the machine configuration (config/machines/<id>.json, schema in config.schema.json) live in the PRIVATE companion. The database, the DPAPI vault, registration locks and stages, the ingest stamp and the refreshed status snapshot are local state there and are not versioned; the monthly run-events/YYYY-MM.jsonl text export is the versioned history. It preserves normalized events beyond the rotating OS log window but is not a complete database restore. This manifest names source-relative forbidden runtime DATA paths; background-task-core/ covers the database, run events, registration state and vault as one directory.",
+  "_audited": "The companion layout is layout.json. Registration history, the monthly run-event export, the delete archive, the delete hook and the machine configuration (config/machines/<id>.json, schema in config.schema.json) live in the PRIVATE companion; the DPAPI vault is a machine-local secret there, and the console database, ingest stamp, status snapshot, conversation cache and console logs live in the machine-local root outside any repository. This manifest names source-relative forbidden runtime DATA paths, old and new, so neither layout can be written into this repository.",
   "data": [
     "background-task-core/",
     "data/recovery/",
@@ -8,7 +8,11 @@
     "machines/",
     "declarations-*/",
     "user-state/",
-    "tools/delete_followup/"
+    "tools/delete_followup/",
+    "data/",
+    "secrets/",
+    "registration/",
+    "run-events/"
   ],
   "data_sealed": [
     ".sie/"

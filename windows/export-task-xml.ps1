@@ -1,7 +1,8 @@
 <#
   export-task-xml.ps1: export the Task Scheduler XML of every task in the registration authority's
   TaskNames.ps1 projection (the launcher binding's BACKGROUND_TASK_CORE_ALLOWLIST) into
-  <companion>\data\task-exports\<Name>.xml, where the companion's own push versions it.
+  the companion's task-exports node (layout.json), one <Name>.xml per task, where the companion's
+  own push versions it.
 
   The export is a reference copy. Tasks are recreated on a new machine from each owning
   repository's automation/tasks.json by install-skill, never from these files. A task declared with
@@ -26,7 +27,8 @@ $TaskNames = $null
 $names = @($TaskNames | Where-Object { $_ })
 if (-not $names.Count) { throw 'The TaskNames.ps1 projection lists no task' }
 
-$target = Join-Path $Companion 'data\task-exports'
+$env:BACKGROUND_TASK_CORE_CONFIG = $Companion
+$target = Get-BackgroundTaskCoreLayoutPath task-exports -Write
 $staging = $target + '.new'
 if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
 New-Item -ItemType Directory -Path $staging | Out-Null

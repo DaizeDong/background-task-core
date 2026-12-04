@@ -96,10 +96,11 @@ if ($listener.Status -eq 'matched') {
   # Optional observations remain unavailable until the operator binds them.
   if ($StatusSnapshot) { $env:BACKGROUND_TASK_CORE_STATUS_SNAPSHOT = $StatusSnapshot }
   if ($CatalogSnapshot) { $env:BACKGROUND_TASK_CORE_CATALOG_SNAPSHOT = $CatalogSnapshot }
-  $log = Join-Path $runtime.StateRoot 'background-task-core.log'
+  $logs = Get-BackgroundTaskCoreLayoutPath logs -Write
+  $log = Join-Path $logs 'console.log'
   $proc = Start-Process -FilePath $pyw -WorkingDirectory $binding.generation -PassThru -WindowStyle Hidden `
           -ArgumentList '-P','-u','-m','background_task_core.server','--port',"$Port",'--no-browser' `
-          -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+          -RedirectStandardOutput $log -RedirectStandardError (Join-Path $logs 'console.err.log')
 
   # 等它真的开始监听,而不是等一个固定秒数再假设成功。
   $ok = $false

@@ -33,6 +33,21 @@ function Get-BackgroundTaskCoreStartupMutexName {
     return 'Global\BackgroundTaskCoreStartup_' + ([BitConverter]::ToString($digest).Replace('-', '').ToLowerInvariant())
 }
 
+# layout.json at the repository root decides where each companion file lives; scripts ask for an
+# address through fleet_guards.layout_cli (pure path computation) and never join companion paths.
+# The interpreter is the one fleet_guards is installed into (CLAUDE.md: pip install -e the fleet.guards
+# checkout); an unavailable resolver is a refusal, never a guessed location.
+function Get-BackgroundTaskCoreLayoutPath {
+    param([Parameter(Mandatory)][string]$Address, [switch]$Write,
+          [string]$Python = (Join-Path $env:ProgramData 'miniconda3\python.exe'))
+    $repo = Split-Path -Parent $PSScriptRoot
+    $arguments = @('-E', '-B', '-m', 'fleet_guards.layout_cli', 'path', $repo, $Address)
+    if ($Write) { $arguments += '--write' }
+    $value = & $Python @arguments
+    if ($LASTEXITCODE -ne 0 -or -not $value) { throw "Companion layout address $Address could not be resolved" }
+    return ($value -join '')
+}
+
 # config.schema.json at the repository root defines the machine document; each leaf's x-launcher-env names the
 # variables the launcher exports for it. This helper reads that mapping from the schema, so the field list has
 # one home. CONFIG.md is generated from the same schema.

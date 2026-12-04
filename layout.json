@@ -1,0 +1,218 @@
+{
+  "layout_version": 2,
+  "skill": "background-task-core",
+  "companion": {
+    "config": {
+      "nodes": {
+        "machines": {
+          "path": "machines",
+          "entry": "{machine}.json",
+          "format": "json",
+          "description": "One launcher binding per machine: the installed runtime, the authority roots and the console's sources, all as absolute paths on that machine."
+        },
+        "categories": {
+          "path": "categories.json",
+          "format": "json",
+          "description": "Category map the console reads when the machine binding names no category file."
+        }
+      }
+    },
+    "secrets": {
+      "nodes": {
+        "vault": {
+          "path": "vault",
+          "type": "tree",
+          "track": "local",
+          "recovery": "never-regenerate",
+          "description": "Protected before and after images that registration journals reference; ciphertext bound to this Windows user and machine, never copied, and a journal whose image is gone fails closed."
+        }
+      }
+    },
+    "data": {
+      "nodes": {
+        "infra-declaration": {
+          "path": ".infra.json",
+          "pinned": true,
+          "format": "json",
+          "writer": "owner",
+          "description": "Infrastructure declaration of this companion (layer, kind, visibility); an outside inventory reads it at the companion root."
+        },
+        "declaration-set": {
+          "path": "declarations-20260917",
+          "description": "The declaration set the registration authority adopted. Its absolute paths are recorded in registered task actions, authority receipts and observation pins, so it moves only through an authority relocation, never through a companion migration.",
+          "nodes": {
+            "authority-declarations": {
+              "path": "bootstrap",
+              "type": "tree",
+              "protect": true,
+              "description": "The authority's declaration root: desired declarations, adoption receipt, runtime configuration, generated launchers, projections (watch list, backup allow-list, categories, tombstones) and stored task exports."
+            },
+            "observation-inputs": {
+              "path": "observations",
+              "description": "What the health collector reads, reviewed by the owner.",
+              "nodes": {
+                "health-binding": {
+                  "path": "collector-binding.json",
+                  "format": "json",
+                  "writer": "owner",
+                  "description": "Collector binding: the authority roots, the snapshot destination, the catalog request and its pins, and the task and listener observations."
+                },
+                "catalog-request": {
+                  "path": "catalog-request.json",
+                  "format": "json",
+                  "writer": "owner",
+                  "description": "Which component catalog the collector requests; pinned by digest in the binding."
+                },
+                "private-bindings": {
+                  "path": "private-bindings.json",
+                  "format": "json",
+                  "writer": "owner",
+                  "description": "Private source bindings the catalog request names; pinned by digest in the binding."
+                },
+                "accepted-findings": {
+                  "path": "accepted-findings.json",
+                  "format": "json",
+                  "writer": "owner",
+                  "description": "Findings the owner accepted, so the monitor reports them as known instead of failing."
+                },
+                "sync-findings": {
+                  "path": "sync-accepted-findings.json",
+                  "format": "json",
+                  "writer": "owner",
+                  "description": "Accepted findings of the sync observations."
+                },
+                "memory-scope-review": {
+                  "path": "memory-scope-review.json",
+                  "format": "json",
+                  "writer": "owner",
+                  "description": "The owner's review of which memory scopes the memory observation covers."
+                },
+                "memory-scope-resolution": {
+                  "path": "memory-scope-resolution.json",
+                  "format": "json",
+                  "writer": "owner",
+                  "description": "Resolution of each reviewed memory scope to the directory it observes."
+                },
+                "observation-evidence": {
+                  "path": "evidence",
+                  "type": "tree",
+                  "protect": true,
+                  "description": "Captured collection evidence the binding and accepted findings cite, one folder per capture."
+                }
+              }
+            },
+            "adoption-sources": {
+              "path": "source-closure",
+              "type": "tree",
+              "writer": "importer",
+              "protect": true,
+              "description": "Source closure recorded when the declaration set was adopted: the launcher sources before and after, as evidence; read only for recovery."
+            }
+          }
+        },
+        "registration": {
+          "path": "registration",
+          "description": "Registration history of the authority's machine, the authority's state root. Only the primary machine registers tasks, so it has one writer.",
+          "nodes": {
+            "registration-pointer": {
+              "path": "current.json",
+              "format": "json",
+              "description": "Current authority generation and the digest of its receipt."
+            },
+            "registration-journals": {
+              "path": "journals",
+              "entry": "{transaction}.json",
+              "params": {"transaction": "[a-f0-9]{32}"},
+              "format": "json",
+              "protect": true,
+              "description": "One journal per registration transaction; its before and after images are references into the vault."
+            },
+            "registration-receipts": {
+              "path": "receipts",
+              "entry": "{transaction}.json",
+              "params": {"transaction": "[a-f0-9]{32}"},
+              "format": "json",
+              "protect": true,
+              "description": "One receipt per committed generation: file and task ownership the next transaction starts from."
+            }
+          }
+        },
+        "run-events": {
+          "path": "run-events",
+          "entry": "{month}.jsonl",
+          "params": {"month": "[0-9]{4}-[0-9]{2}"},
+          "format": "jsonl",
+          "protect": true,
+          "description": "Normalized Task Scheduler run events, one append-only file per month of the event time; the only record older than the event log's window."
+        },
+        "task-exports": {
+          "path": "task-exports",
+          "type": "tree",
+          "rebuild": "windows/export-task-xml.ps1",
+          "description": "Daily reference export of each projected task's Scheduler XML, one file per task name; tasks are recreated by install-skill, not from these."
+        },
+        "deleted-tasks": {
+          "path": "deleted-tasks",
+          "type": "tree",
+          "protect": true,
+          "description": "XML and receipt of each unmanaged task the console deleted, kept so the delete can be undone."
+        },
+        "delete-hook": {
+          "path": "delete-hook",
+          "type": "tree",
+          "writer": "owner",
+          "description": "The owner's follow-up hook a console delete runs after the Scheduler step, with its configuration and notes."
+        },
+        "console-icon": {
+          "path": "console-icon.ico",
+          "format": "binary",
+          "writer": "owner",
+          "description": "Icon of the console shortcut."
+        },
+        "recovery": {
+          "path": "recovery",
+          "type": "tree",
+          "protect": true,
+          "description": "Database and registration backups taken before a repair; kept until their recovery obligation is closed."
+        }
+      }
+    },
+    "optional": ["automation", "notes"]
+  },
+  "local": {
+    "nodes": {
+      "console": {
+        "path": "console",
+        "description": "The console's read model and its ingest evidence.",
+        "nodes": {
+          "console-db": {
+            "path": "console.sqlite3",
+            "format": "sqlite",
+            "rebuild": "python -m background_task_core ingest --backfill",
+            "description": "Run events, health observations, settings history and ingest attempts the page reads; rebuilt from the retained health log and the current event-log window."
+          },
+          "ingest-stamp": {
+            "path": "runlog-ingest-ok.txt",
+            "format": "text",
+            "description": "Time of the last successful full ingest; written only after the commit, so a rolled-back ingest leaves none."
+          }
+        }
+      },
+      "observations": {
+        "path": "observations",
+        "type": "tree",
+        "description": "The collector's working directory: the latest component status snapshot, rewritten every pass, and its run locks."
+      },
+      "conversation-cache": {
+        "path": "conversation-cache.json",
+        "format": "json",
+        "description": "Conversation component cache; rebuilt by rescanning the transcripts."
+      },
+      "logs": {
+        "path": "logs",
+        "type": "tree",
+        "description": "Output of the console process, reopened at each start."
+      }
+    }
+  }
+}

@@ -995,11 +995,11 @@ def backup_main(argv=None):
     """Create an on-demand private database or registration recovery snapshot."""
     import argparse
     from datetime import datetime, timezone
-    from .runs import companion_root, check_write_path
+    from .runs import layout, check_write_path
 
     parser = argparse.ArgumentParser(description=backup_main.__doc__)
     parser.add_argument('kind', choices=('database', 'registration'))
-    parser.add_argument('--output', help='Private output file; defaults to companion data/recovery')
+    parser.add_argument('--output', help='Private output file; defaults to the recovery node of the companion')
     parser.add_argument('--source', help='Database override')
     parser.add_argument('--launcher-binding', help='Launcher binding to include in registration backup')
     for name in ('runtime-config', 'private-root', 'state-root', 'vault-root'):
@@ -1008,11 +1008,10 @@ def backup_main(argv=None):
     if args.output:
         output = check_write_path(args.output)
     else:
-        root = companion_root()
-        if root is None:
+        lay = layout()
+        if lay.companion_root(required=False) is None:
             raise ValueError('Configure the private companion before creating backups; see skills/automation-management/reference/configuration.md')
-        directory = check_write_path(root / 'data' / 'recovery')
-        directory.mkdir(parents=True, exist_ok=True)
+        directory = check_write_path(lay.write_path('recovery'))
         stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
         output = directory / (stamp + ('-console.sqlite3.zip' if args.kind == 'database' else '-registration.zip'))
     if args.kind == 'database':

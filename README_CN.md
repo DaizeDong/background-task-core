@@ -14,7 +14,7 @@
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
 [![Version: v1.1.2](https://img.shields.io/badge/Version-v1.1.2-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Config Schema: v2](https://img.shields.io/badge/Config%20Schema-v2-informational)](CONFIG.md)
 ![Platform: Windows](https://img.shields.io/badge/Platform-Windows-green)
 [![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
 <!-- /generated:badges -->
@@ -58,7 +58,7 @@ python -m background_task_core plan --component ../examples/.console.json --bind
 - 只报告运行它的这台 Windows 机器，不发任何告警。
 - 运行历史来自循环事件日志，摄入之前就被滚掉的运行会丢失（[ROADMAP R1](ROADMAP.md)）。
 - 每月导出的运行事件不含原始返回码、设置历史和摄入尝试记录，拿它恢复不出完整的数据库。
-- 真实数据只放在 [storage.contract.json](storage.contract.json) 规定布局的私有伴生仓里；没有伴生仓时控制台报「未初始化」，不往本仓写任何东西。
+- 真实数据只放在 [layout.json](layout.json) 规定布局的私有伴生仓里；没有伴生仓时控制台报「未初始化」，不往本仓写任何东西。
 
 ## 文档
 

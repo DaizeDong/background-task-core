@@ -70,7 +70,7 @@
           "health": {
             "label": "background-task-core run-event ingest (daily 04:20)",
             "max_age_hours": 30,
-            "artifact": "${COMPANION_ROOT}/data/background-task-core/runlog-ingest-ok.txt",
+            "artifact": "${LOCAL_ROOT}/console/runlog-ingest-ok.txt",
             "artifact_max_age_hours": 30,
             "artifact_written_only_on_success": "The ingester writes this stamp on the run-log path only, after the commit, so a rolled-back ingest leaves no stamp. The database and the monthly export are written on failed runs too, so neither can prove success."
           }
@@ -80,7 +80,7 @@
     {
       "id": "background-task-core/exporttaskxml",
       "name": "BackgroundTaskCoreXmlExport",
-      "purpose": "Daily reference export of the Scheduler XML of every task in the authority's TaskNames projection into the companion's data/task-exports.",
+      "purpose": "Daily reference export of the Scheduler XML of every task in the authority's TaskNames projection into the companion's task-exports node.",
       "enabled": true,
       "trigger": {"type": "daily", "at": "21:45"},
       "argv": [

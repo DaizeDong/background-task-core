@@ -1168,8 +1168,10 @@ def read(days: int, max_events: int) -> dict:
 # through it. Resolution order:
 #
 #     1. BACKGROUND_TASK_CORE_DB, if set. An explicit operator override.
-#     2. <companion>/data/background-task-core/console.sqlite3, where <companion> comes from the shared
-#        datadir resolver.
+#     2. The `console-db` node of layout.json: a machine-local file, because the database is a read
+#        model that ingest --backfill rebuilds. The versioned monthly export is the `run-events` node
+#        and the success stamp the `ingest-stamp` node, each found by address, never beside the
+#        database.
 #     3. UNINITIALISED. Not a fallback into the repo, not a temp file: a stated condition with
 #        instructions. A repo-relative fallback is how real data ends up in a public repo, and it is
 #        the specific defect this boundary exists to prevent.
@@ -1186,7 +1188,6 @@ def read(days: int, max_events: int) -> dict:
 
 HERE = Path(__file__).resolve().parent
 SKILL = "background-task-core"
-DB_NAME = "console.sqlite3"
 
 # A wheel carries the source-owned contract beside the installed package.
 _checkout = HERE.parents[1]
@@ -1211,6 +1212,22 @@ def companion_root():
     """The companion root from the fleet_guards resolver, or None when uninitialized."""
     root = _load_datadir().resolve_companion_root(SKILL)
     return Path(root).absolute() if root else None
+
+
+_layout = None
+
+
+def layout():
+    """layout.json bound to the companion: code names an address, the tree decides the path."""
+    global _layout
+    if _layout is None:
+        try:
+            from fleet_guards.runtime import layout as load
+        except ImportError as error:
+            raise ValueError('fleet_guards is not installed; install it: '
+                             'pip install -e "$(git config --get fleet.guards)"') from error
+        _layout = load(source_root=SOURCE_ROOT)
+    return _layout
 
 
 def outside_source(destination):
@@ -1248,11 +1265,10 @@ def resolve_db(create_parent: bool = False):
         if os.environ.get("BACKGROUND_TASK_CORE_DB"):
             p = Path(os.environ["BACKGROUND_TASK_CORE_DB"]).expanduser().absolute()
         else:
-            root = companion_root()
-            if root is None:
+            if layout().companion_root(required=False) is None:
                 return None, DbState("NO_COMPANION",
                     "尚未配置伴生仓。请按 skills/automation-management/reference/configuration.md 设置私有伴生仓。")
-            p = root / "data" / "background-task-core" / DB_NAME
+            p = layout().path("console-db")
         p = outside_source(p)
         if create_parent:
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -1690,10 +1706,7 @@ def _stamp_runlog_success(added: int) -> None:
     success that a rollback could still take away.
     """
     try:
-        p, _ = resolve_db()
-        if not p:
-            return
-        stamp = Path(p).parent / "runlog-ingest-ok.txt"
+        stamp = layout().write_path("ingest-stamp")
         stamp.write_text("%s added=%d" % (now(), added) + chr(10), encoding="utf-8")
     except Exception:
         # A stamp that cannot be written must not fail an ingest that DID succeed. The monitor will
@@ -1703,7 +1716,6 @@ def _stamp_runlog_success(added: int) -> None:
 
 
 # --------------------------------------------------------------------------- durable export
-RUN_EVENTS_DIR = "run-events"
 
 
 def export_run_events(con) -> tuple[bool, int, str]:
@@ -1720,7 +1732,10 @@ def export_run_events(con) -> tuple[bool, int, str]:
     p, st = resolve_db()
     if st:
         return False, 0, st.message
-    out_dir = Path(p).parent / RUN_EVENTS_DIR
+    try:
+        out_dir = layout().write_path("run-events", month="2000-01").parent
+    except (OSError, ValueError) as error:
+        return False, 0, "run-events: " + str(error)
     added = 0
     temporary = None
     try:

@@ -12,7 +12,7 @@ acceptable. Every other choice here follows from that.
 - The console listens only on loopback, and every API call carries a token minted at startup and
   never written to disk, behind a Host allowlist.
 - Real data lives only in the private companion described by
-  [storage.contract.json](storage.contract.json). When the companion cannot be resolved, reads
+  [layout.json](layout.json). When the companion cannot be resolved, reads
   report UNINITIALISED and writes refuse; nothing falls back to this repository.
 
 ## Boundaries

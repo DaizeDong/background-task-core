@@ -5,7 +5,7 @@
   但要用它得先想起来去敲一条 PowerShell 命令。一个要先想起来才能用的入口,
   对一个「打开就在眼前」的东西来说等于不存在。
 
-  图标保存在 BACKGROUND_TASK_CORE_CONFIG 指向的私有伴生仓的 data/assets/icon.ico,缺失时直接报错。
+  图标是 BACKGROUND_TASK_CORE_CONFIG 指向的私有伴生仓里 layout.json 的 console-icon 节点,缺失时直接报错。
 
   幂等:重复跑只会覆盖同名快捷方式。加 -Remove 卸掉。
 #>
@@ -18,8 +18,6 @@ $ErrorActionPreference = 'Stop'
 
 $launcher = Join-Path $PSScriptRoot 'background-task-core.ps1'
 if (-not $env:BACKGROUND_TASK_CORE_CONFIG) { throw 'BACKGROUND_TASK_CORE_CONFIG is not set; it names the private companion that holds the icon' }
-$companionRoot = $env:BACKGROUND_TASK_CORE_CONFIG
-$iconPath = Join-Path $companionRoot 'data\assets\icon.ico'
 
 $desktop  = [Environment]::GetFolderPath('Desktop')
 $startDir = Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs'
@@ -38,24 +36,8 @@ if (-not (Test-Path $launcher)) { throw "launcher not found: $launcher" }
 . (Join-Path $PSScriptRoot 'background-task-core-binding.ps1')
 $configuration = Read-BackgroundTaskCoreLauncherBinding
 $runtimeArgs = $configuration.Runtime
-$resolved = Resolve-BackgroundTaskCoreBinding @runtimeArgs -ReadOnly
-$admissionCode = @'
-import json, sys
-from pathlib import Path
-from fleet_guards import filesystem as fs
-
-root = fs.validate_path(Path(sys.argv[1]))
-target = fs.validate_path(root / 'data/assets/icon.ico', root=root)
-if target.exists() and not target.is_file():
-    raise ValueError('Icon destination is not a file')
-print(json.dumps({'path': str(target)}))
-'@
-$rawAdmission = & $resolved.python -I -B -c $admissionCode $companionRoot
-if ($LASTEXITCODE -ne 0) { throw 'Icon destination check failed; no shortcut was changed' }
-$admission = ($rawAdmission -join "`n") | ConvertFrom-Json
-if (-not [string]::Equals($admission.path, $iconPath, [StringComparison]::OrdinalIgnoreCase)) {
-  throw 'Icon destination admission returned an unexpected path'
-}
+$null = Resolve-BackgroundTaskCoreBinding @runtimeArgs -ReadOnly
+$iconPath = Get-BackgroundTaskCoreLayoutPath console-icon
 
 if (-not (Test-Path -LiteralPath $iconPath -PathType Leaf)) { throw "icon not found: $iconPath (restore it from the private companion)" }
 

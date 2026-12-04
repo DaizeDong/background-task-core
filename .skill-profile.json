@@ -16,7 +16,7 @@
   "pending": {},
   "declined": {
     "DATA.md": {
-      "why": "companion layout is storage.contract.json and its README is generated from it; recovery lives in the configuration reference",
+      "why": "companion layout is layout.json and its README is generated from it; recovery lives in the configuration reference",
       "reopen": "companion setup or retention instructions no longer fit the configuration reference"
     },
     "docs/architecture.md": {

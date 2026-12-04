@@ -14,7 +14,7 @@ A loopback-only console and registration authority for the scheduled tasks of on
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
 [![Version: v1.1.2](https://img.shields.io/badge/Version-v1.1.2-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Config Schema: v2](https://img.shields.io/badge/Config%20Schema-v2-informational)](CONFIG.md)
 ![Platform: Windows](https://img.shields.io/badge/Platform-Windows-green)
 [![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
 <!-- /generated:badges -->
@@ -78,8 +78,8 @@ are regenerated with `python tools/make_fixtures.py`.
   ([ROADMAP R1](ROADMAP.md)).
 - The monthly run-event export omits raw return codes, settings history and ingest attempts, so it
   is not a complete database restore.
-- Real data lives only in a PRIVATE companion laid out by [storage.contract.json](storage.contract.json);
-  without one the console reports UNINITIALISED and writes nothing to this repository.
+- Real data lives only in a PRIVATE companion laid out by [layout.json](layout.json); without one the
+  console reports UNINITIALISED and writes nothing to this repository.
 
 ## Documentation
 

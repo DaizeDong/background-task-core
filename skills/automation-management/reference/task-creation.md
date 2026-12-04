@@ -10,7 +10,7 @@ The invariant: every task a skill owns is declared once, in `automation/tasks.js
 
 ### The Manifest: `<skill root>/automation/tasks.json`
 
-Public, so it holds no machine value: paths go through `${SKILL_ROOT}`, `${COMPANION_ROOT}` or a Windows `%NAME%` reference, never a home directory, account or SID.
+Public, so it holds no machine value: paths go through `${SKILL_ROOT}`, `${COMPANION_ROOT}`, `${LOCAL_ROOT}` (health checks only) or a Windows `%NAME%` reference, never a home directory, account or SID.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Public, so it holds no machine value: paths go through `${SKILL_ROOT}`, `${COMPA
 | `tasks[].power` | no | `disallow_start_on_batteries`, `stop_on_batteries`, `wake_to_run`; each defaults to `false`. |
 | `tasks[].timeout_seconds` | yes | Scheduler execution limit; `0` for none. |
 | `tasks[].concurrency` | no | `IgnoreNew` (default), `Parallel`, `Queue` or `StopExisting`. |
-| `tasks[].backup` | no | Default `true`: the task is in the `TaskNames` projection, so this repository's `BackgroundTaskCoreXmlExport` task (`windows/export-task-xml.ps1`) exports its XML to the companion's `data/task-exports` daily. |
+| `tasks[].backup` | no | Default `true`: the task is in the `TaskNames` projection, so this repository's `BackgroundTaskCoreXmlExport` task (`windows/export-task-xml.ps1`) exports its XML to the companion's `task-exports` node daily. |
 | `tasks[].checks` | no | `[{"id", "required", "health": {...}}]`. `health` is the task-health row (`label`, `max_age_hours`, `artifact`, `ok_exit_codes`, ...); `${...}` in it becomes a `~/` path. |
 
 Synthetic example:
@@ -57,11 +57,11 @@ Synthetic example:
 
 ### Variables
 
-`${SKILL_ROOT}` is written into the declaration as `%USERPROFILE%\<path of the skill root under the profile>`; a skill root outside the user profile is refused. `${COMPANION_ROOT}` is written as `%<SKILL>_CONFIG%`, so `acme-skill` uses `%ACME_SKILL_CONFIG%`. Every `%NAME%` the declaration ends up with must be set in the process, user or machine environment when `install-skill` runs, and `<SKILL>_CONFIG` must name the same directory as the resolved companion; otherwise the command refuses with `variable_unset` or `companion_variable_mismatch`. The Scheduler expands the references when the task starts, so the registered task and its launcher name no machine path.
+`${SKILL_ROOT}` is written into the declaration as `%USERPROFILE%\<path of the skill root under the profile>`; a skill root outside the user profile is refused. `${COMPANION_ROOT}` is written as `%<SKILL>_CONFIG%`, so `acme-skill` uses `%ACME_SKILL_CONFIG%`. Every `%NAME%` the declaration ends up with must be set in the process, user or machine environment when `install-skill` runs, and `<SKILL>_CONFIG` must name the same directory as the resolved companion; otherwise the command refuses with `variable_unset` or `companion_variable_mismatch`. The Scheduler expands the references when the task starts, so the registered task and its launcher name no machine path. `${LOCAL_ROOT}` is the machine-local root of the skill's `layout.json` (`%LOCALAPPDATA%/skill-local/<skill>-<id8>`); it is allowed only in a health check's `artifact`, which the monitor reads as an absolute path, and a skill without `layout.json` is refused with `local_root_unavailable`.
 
 ### The Companion Override: `<companion root>/automation/tasks.local.json`
 
-Optional and private. It is declared in the skill's storage contract like any other companion file.
+Optional and private. It is the `automation` part of the companion skeleton, selected in the skill's `layout.json`.
 
 ```json
 {"schemaVersion": 1, "tasks": {"acme-skill/acmesync": {"enabled": false, "trigger": {"type": "daily", "at": "04:40"}, "category": "maintenance"}}}

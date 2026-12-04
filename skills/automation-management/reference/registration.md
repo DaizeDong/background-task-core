@@ -533,7 +533,7 @@ directory) and its exported XML digest are captured now, before anything is unre
   `BACKGROUND_TASK_CORE_DELETE_WITHOUT_AUTHORITY=1` explicitly allows treating every task as unmanaged; the
   preview then says so in its notes.
 - **Unmanaged**: requires `BACKGROUND_TASK_CORE_DELETED_ARCHIVE`, the existing absolute
-  `data/user-state/deleted-tasks` directory in the PRIVATE companion. Unset or unusable is a
+  `deleted-tasks` node (`data/deleted-tasks`) of the PRIVATE companion. Unset or unusable is a
   blocking reason in the preview, so no token is issued. Apply writes `<safe name>-<UTC stamp>.xml`
   (UTF-16, as the export declares) and a JSON receipt (name, reason, original actions, XML digest),
   both exclusively created, flushed and read back byte for byte, then unregisters at the root path.

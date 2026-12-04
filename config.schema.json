@@ -15,7 +15,7 @@
     }
   },
   "x-config": {
-    "schema_version": 1,
+    "schema_version": 2,
     "skill": "background-task-core",
     "discovery": {
       "env": "BACKGROUND_TASK_CORE_CONFIG",
@@ -23,12 +23,12 @@
     },
     "documents": {
       "machines": {
-        "artifact": "config_machines"
+        "node": "machines"
       }
     },
     "assets": {
       "categories": {
-        "artifact": "console_categories",
+        "node": "categories",
         "format": "text",
         "required": false,
         "description": "Category map the console reads when a machine names no console/categories file; the console validates it and names every broken entry."
@@ -53,7 +53,7 @@
       },
       "BACKGROUND_TASK_CORE_OBSERVATION_BINDING": {
         "type": "string",
-        "description": "Observation collector binding for the health monitor; unset uses collector-binding.json beside health/status_snapshot."
+        "description": "Observation collector binding for the health monitor; unset uses the companion's `health-binding` layout node."
       },
       "BACKGROUND_TASK_CORE_OBSERVATION_PYTHON": {
         "type": "string",
@@ -184,7 +184,7 @@
               "description": "Journal, receipt and pointer root of the registration authority.",
               "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_STATE_ROOT`.",
               "examples": [
-                "C:/AcmePrivate/registration"
+                "C:/AcmePrivate/data/registration"
               ]
             },
             "vault_root": {
@@ -197,7 +197,7 @@
               "description": "Encrypted before-image root of the registration authority.",
               "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_VAULT_ROOT`.",
               "examples": [
-                "C:/AcmePrivate/vault"
+                "C:/AcmePrivate/secrets/vault"
               ]
             }
           }
@@ -220,7 +220,7 @@
               "description": "Existing SQLite file the ingester writes and the page reads; the launcher never creates or migrates it.",
               "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_DB`.",
               "examples": [
-                "C:/AcmePrivate/console.sqlite3"
+                "C:/AcmeLocal/console/console.sqlite3"
               ]
             },
             "categories": {
@@ -248,7 +248,7 @@
               "description": "Conversation component cache file; null rescans every transcript on the first load of each page.",
               "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_CONVO_CACHE`.",
               "examples": [
-                "C:/AcmePrivate/user-state/convo-cache.json"
+                "C:/AcmeLocal/conversation-cache.json"
               ]
             }
           }
@@ -311,7 +311,7 @@
               "description": "Captured component observations; null leaves component health unchecked.",
               "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_STATUS_SNAPSHOT`.",
               "examples": [
-                "C:/AcmePrivate/observations/status-snapshot.json"
+                "C:/AcmeLocal/observations/status-snapshot.json"
               ]
             },
             "catalog_snapshot": {
@@ -346,7 +346,7 @@
               "description": "Private follow-up hook run after the Scheduler step; null still deletes and reports the result as partial.",
               "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_DELETE_FOLLOWUP`.",
               "examples": [
-                "C:/AcmePrivate/tools/delete_followup.py"
+                "C:/AcmePrivate/data/delete-hook/delete_followup.py"
               ]
             },
             "unmanaged_archive": {
@@ -360,7 +360,7 @@
               "description": "Directory that keeps an unmanaged task's XML and receipt before deletion; null blocks deleting unmanaged tasks.",
               "x-doc": "Launcher variable: `BACKGROUND_TASK_CORE_DELETED_ARCHIVE`.",
               "examples": [
-                "C:/AcmePrivate/user-state/deleted-tasks"
+                "C:/AcmePrivate/data/deleted-tasks"
               ]
             }
           }

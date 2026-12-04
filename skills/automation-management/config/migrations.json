@@ -1,12 +1,75 @@
 {
   "transitions": [
     {
-      "from": 0, "to": 1, "kind": "transform", "module": "0001_from_legacy.py",
+      "from": 0,
+      "to": 1,
+      "kind": "transform",
+      "module": "0001_from_legacy.py",
       "summary": "Adopt config.schema.json: each data/machines/<id>/launcher-binding.json becomes config/machines/<id>.json with named groups instead of raw variable names, and the root categories.json moves to config/categories.json",
-      "legacy_markers": ["data/machines/*/launcher-binding.json"],
-      "sources": ["data/machines/*/launcher-binding.json"],
-      "retire": ["/schemaVersion"],
-      "data_moves": [{"from": "categories.json", "to": "config/categories.json"}]
+      "legacy_markers": [
+        "data/machines/*/launcher-binding.json"
+      ],
+      "sources": [
+        "data/machines/*/launcher-binding.json"
+      ],
+      "retire": [
+        "/schemaVersion"
+      ],
+      "data_moves": [
+        {
+          "from": "categories.json",
+          "to": "config/categories.json"
+        }
+      ]
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "kind": "transform",
+      "module": "0002_layout.py",
+      "layout": "v2.json",
+      "summary": "Adopt layout.json: the companion follows one described tree. Registration history moves to data/registration, run events to data/run-events, the delete archive, delete hook and shortcut icon to their own data nodes, and the vault to secrets/vault; the console database, ingest stamp, status snapshot, conversation cache and console logs become machine-local. Machine documents, the collector binding and the delete hook configuration have their paths rewritten. The adopted declaration set keeps its paths. Each machine then runs config/migrations/0002_local.py for its ignored files before the commit.",
+      "sources": [
+        "data/declarations-20260917/observations/collector-binding.json",
+        "tools/delete_followup/config.json"
+      ],
+      "data_moves": [
+        {
+          "from": "data/background-task-core/registration/current.json",
+          "to": "data/registration/current.json"
+        },
+        {
+          "from": "data/background-task-core/registration/journals",
+          "to": "data/registration/journals"
+        },
+        {
+          "from": "data/background-task-core/registration/receipts",
+          "to": "data/registration/receipts"
+        },
+        {
+          "from": "data/background-task-core/run-events",
+          "to": "data/run-events"
+        },
+        {
+          "from": "data/user-state/deleted-tasks",
+          "to": "data/deleted-tasks"
+        },
+        {
+          "from": "data/assets/icon.ico",
+          "to": "data/console-icon.ico"
+        },
+        {
+          "from": "tools/delete_followup/README.md",
+          "to": "data/delete-hook/README.md"
+        },
+        {
+          "from": "tools/delete_followup/delete_followup.py",
+          "to": "data/delete-hook/delete_followup.py"
+        }
+      ],
+      "data_deletes": [
+        "data/background-task-core/README.md"
+      ]
     }
   ]
 }
