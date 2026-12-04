@@ -28,7 +28,7 @@ exported without editing the script.
 ## First Setup
 
 <!-- generated:config-setup -->
-Discovery: `--config-dir`, then `BACKGROUND_TASK_CORE_CONFIG`, then `BACKGROUND_TASK_CORE_DATA_DIR` when it ends in `data`, then a proven sibling `background-task-core-config`.
+Discovery: `--config-dir`, then `BACKGROUND_TASK_CORE_CONFIG`, then a proven sibling `background-task-core-config`; `BACKGROUND_TASK_CORE_DATA_DIR` is retired and refused.
 
 ```bash
 python skills/automation-management/scripts/config_cli.py init --config-dir <private-clone>
@@ -181,5 +181,5 @@ No secrets are declared.
 
 <!-- generated:config-versions -->
 - Schema 1 (transform): Adopt config.schema.json: each data/machines/<id>/launcher-binding.json becomes config/machines/<id>.json with named groups instead of raw variable names, and the root categories.json moves to config/categories.json.
-- Schema 2 (transform): Adopt layout.json: the companion follows one described tree. Registration history moves to data/registration, run events to data/run-events, the delete archive, delete hook and shortcut icon to their own data nodes, and the vault to secrets/vault; the console database, ingest stamp, status snapshot, conversation cache and console logs become machine-local. Machine documents, the collector binding and the delete hook configuration have their paths rewritten. The adopted declaration set keeps its paths. Each machine then runs config/migrations/0002_local.py for its ignored files before the commit.
+- Schema 2 (transform): Adopt layout.json: the companion follows one described tree. Registration history moves to data/registration, run events to data/run-events, the delete archive, delete hook and shortcut icon to their own data nodes, and the vault to secrets/vault; the console database, ingest stamp, status snapshot, collector locks, conversation cache and console logs become machine-local. Machine documents, the collector binding and the delete hook configuration have their paths rewritten. The adopted declaration set keeps its paths. Untracked files move with local_moves on each machine.
 <!-- /generated:config-versions -->

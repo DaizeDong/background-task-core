@@ -28,7 +28,7 @@
       "kind": "transform",
       "module": "0002_layout.py",
       "layout": "v2.json",
-      "summary": "Adopt layout.json: the companion follows one described tree. Registration history moves to data/registration, run events to data/run-events, the delete archive, delete hook and shortcut icon to their own data nodes, and the vault to secrets/vault; the console database, ingest stamp, status snapshot, conversation cache and console logs become machine-local. Machine documents, the collector binding and the delete hook configuration have their paths rewritten. The adopted declaration set keeps its paths. Each machine then runs config/migrations/0002_local.py for its ignored files before the commit.",
+      "summary": "Adopt layout.json: the companion follows one described tree. Registration history moves to data/registration, run events to data/run-events, the delete archive, delete hook and shortcut icon to their own data nodes, and the vault to secrets/vault; the console database, ingest stamp, status snapshot, collector locks, conversation cache and console logs become machine-local. Machine documents, the collector binding and the delete hook configuration have their paths rewritten. The adopted declaration set keeps its paths. Untracked files move with local_moves on each machine.",
       "sources": [
         "data/declarations-20260917/observations/collector-binding.json",
         "tools/delete_followup/config.json"
@@ -69,6 +69,60 @@
       ],
       "data_deletes": [
         "data/background-task-core/README.md"
+      ],
+      "local_moves": [
+        {
+          "from": "data/background-task-core/vault",
+          "to": "secrets/vault"
+        },
+        {
+          "from": "data/background-task-core/registration/locks",
+          "to": "data/registration/locks"
+        },
+        {
+          "from": "data/background-task-core/registration/stages",
+          "to": "data/registration/stages"
+        },
+        {
+          "from": "data/background-task-core/registration/background-task-core.log",
+          "to": "local:logs/console.log"
+        },
+        {
+          "from": "data/background-task-core/registration/background-task-core.log.err",
+          "to": "local:logs/console.err.log"
+        },
+        {
+          "from": "data/background-task-core/runlog-ingest-ok.txt",
+          "to": "local:console/runlog-ingest-ok.txt"
+        },
+        {
+          "from": "data/background-task-core/console.sqlite3",
+          "to": "local:console/console.sqlite3"
+        },
+        {
+          "from": "data/background-task-core/console.sqlite3-wal",
+          "to": "local:console/console.sqlite3-wal"
+        },
+        {
+          "from": "data/background-task-core/console.sqlite3-shm",
+          "to": "local:console/console.sqlite3-shm"
+        },
+        {
+          "from": "data/background-task-core/console.sqlite3-journal",
+          "to": "local:console/console.sqlite3-journal"
+        },
+        {
+          "from": "data/declarations-20260917/observations/status-snapshot.json",
+          "to": "local:observations/status-snapshot.json"
+        },
+        {
+          "from": "data/declarations-20260917/observations/.observation-locks",
+          "to": "local:observations/.observation-locks"
+        },
+        {
+          "from": "data/user-state/convo-cache.json",
+          "to": "local:conversation-cache.json"
+        }
       ]
     }
   ]

@@ -122,7 +122,9 @@
             "registration-journals": {
               "path": "journals",
               "entry": "{transaction}.json",
-              "params": {"transaction": "[a-f0-9]{32}"},
+              "params": {
+                "transaction": "[a-f0-9]{32}"
+              },
               "format": "json",
               "protect": true,
               "description": "One journal per registration transaction; its before and after images are references into the vault."
@@ -130,17 +132,31 @@
             "registration-receipts": {
               "path": "receipts",
               "entry": "{transaction}.json",
-              "params": {"transaction": "[a-f0-9]{32}"},
+              "params": {
+                "transaction": "[a-f0-9]{32}"
+              },
               "format": "json",
               "protect": true,
               "description": "One receipt per committed generation: file and task ownership the next transaction starts from."
+            },
+            "registration-locks": {
+              "path": "locks",
+              "type": "tree",
+              "description": "One one-byte file per lock key, locked by the operating system while a transaction runs; machine-local process state, kept out of history by the .gitignore inside it."
+            },
+            "registration-stages": {
+              "path": "stages",
+              "type": "tree",
+              "description": "Stage records of a transaction in flight, removed when it commits or rolls back; kept out of history by the .gitignore inside it."
             }
           }
         },
         "run-events": {
           "path": "run-events",
           "entry": "{month}.jsonl",
-          "params": {"month": "[0-9]{4}-[0-9]{2}"},
+          "params": {
+            "month": "[0-9]{4}-[0-9]{2}"
+          },
           "format": "jsonl",
           "protect": true,
           "description": "Normalized Task Scheduler run events, one append-only file per month of the event time; the only record older than the event log's window."
@@ -177,7 +193,10 @@
         }
       }
     },
-    "optional": ["automation", "notes"]
+    "optional": [
+      "automation",
+      "notes"
+    ]
   },
   "local": {
     "nodes": {

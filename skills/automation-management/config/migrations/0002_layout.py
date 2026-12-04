@@ -10,8 +10,9 @@ a document names the same companion before and after. Machine-local nodes resolv
 companion's local root, %LOCALAPPDATA%/skill-local/background-task-core-<id8>, the root
 fleet_guards' layout resolver computes.
 
-Tracked files move through migrations.json `data_moves`; ignored files (the database, the vault,
-locks, logs and caches) move on each machine with 0002_local.py.
+Tracked files move through migrations.json `data_moves`; untracked files (the database, the vault,
+locks, logs and caches) move through `local_moves` on each machine. The registration lock and stage
+directories get a .gitignore that keeps their contents out of history.
 """
 import os
 import re
@@ -31,14 +32,19 @@ PRIVATE_DIR = ("data/declarations-20260917/observations", ("local", "observation
 HOOK = ("tools/delete_followup/config.json", "data/delete-hook/config.json")
 BINDING = "data/declarations-20260917/observations/collector-binding.json"
 MACHINE = re.compile(r"config/machines/[^/]+\.json\Z")
+# Lock files and in-flight stage records stay beside the registration history the authority keeps
+# them with, and never enter history.
+KEEP_OUT = "*" + chr(10) + "!.gitignore" + chr(10)
+IGNORED_DIRS = ("data/registration/locks/.gitignore", "data/registration/stages/.gitignore")
 
 
 def _local_root(companion, sep):
-    import hashlib
-    real = os.path.normcase(os.path.realpath(companion))
-    id8 = hashlib.sha256(real.encode("utf-8")).hexdigest()[:8]
-    base = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), ".local", "state")
-    return os.path.join(base, "skill-local", "background-task-core-" + id8).replace("\\", sep).replace("/", sep)
+    """The machine-local root fleet_guards' layout resolver gives this companion."""
+    from pathlib import Path
+    from fleet_guards.runtime import layout
+    repo = Path(__file__).resolve().parents[4]
+    local = str(layout(source_root=repo, companion=companion).local_root())
+    return local.replace("\\", sep).replace("/", sep)
 
 
 def _rewrite(value, table):
@@ -82,4 +88,6 @@ def migrate(tree, ctx):
         out[BINDING] = binding
     if HOOK[0] in out:
         out[HOOK[1]] = _walk(out.pop(HOOK[0]), MOVED)
+    for rel in IGNORED_DIRS:
+        out[rel] = KEEP_OUT
     return out
